@@ -155,7 +155,7 @@ def setup_arguments(subparsers):
     services_parser = subparsers.add_parser(
         "services",
         prog="nocturne-shift services",
-        help="Handle Night-Shift Service",
+        help="handle Night-Shift services",
     )
 
     services_parser.add_argument(
