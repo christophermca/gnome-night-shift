@@ -15,7 +15,7 @@ classifiers = [
 # PyGObject is listed here as well as in nocturne-shift so that this package keeps it
 # once the GNOME-only parts of the core (GSettings storage, geoclue) move here.
 dependencies = [
-  "nocturne-shift>=2.0.3,<3.0.0",
+  "nocturne-shift>=3.0.0,<4.0.0",
   "PyGObject>=3.48.0",
 ]
 dynamic = ["version"]
@@ -37,17 +37,15 @@ dev = ["black"]
 
 # Its own command, so `pipx install gnome-night-shift` puts one on PATH
 [project.scripts]
-gnome-night-shift = "gnome_night_shift_services.cli:main"
+gnome-night-shift = "gnome_night_shift.core.cli:main"
 
-# Adds `nocturne-shift services ...` to the core's command
-[project.entry-points."gnome_night_shift.commands"]
-services = "gnome_night_shift_services.cli:register"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"gnome_night_shift_services" = ["systemd/user/*.timer", "systemd/user/*.service"]
+"gnone-night-shift.services" = ["systemd/user/*.timer", "systemd/user/*.service"]
+"gnone-night-shift.core" = ["schema/*.gschema.xml", "schemas/gschemas.compiled"]
 
 [tool.setuptools_scm]
 tag_regex = '^v(?P<version>\d+\.\d+\.\d+)$'

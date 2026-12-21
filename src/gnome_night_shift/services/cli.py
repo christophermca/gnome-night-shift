@@ -12,6 +12,7 @@ EXTENSION_UUID = "night-shift@christophermca.github.io"
 EXTENSION_SCHEMA_ID = "org.gnome.shell.extensions.night-shift"
 
 
+# SCHEMA ------------------------------
 def extension_schema_dir() -> Path:
     return (
         Path.home()
@@ -70,14 +71,13 @@ def check_extension_installed() -> None:
         )
 
 
+# setup --------------------------------
 def register(subparsers):
-    """Entry point for nocturne-shift: add the `services` command, return its handler."""
     services_parser = setup_arguments(subparsers)
 
     def handler(args):
-        if args.subcommand is None:  # bare `nocturne-shift services`
+        if len(args) < 1:
             services_parser.print_help()
-            return None  # nothing was done
         return run(args)
 
     return handler
@@ -96,32 +96,34 @@ def forget_last_fetch() -> None:
 
 
 def run(args):
-    from . import NightShiftServices
+    if args[0] == "services":
+        print("show services")
+        from . import NightShiftServices
 
-    services = NightShiftServices()
-    if args.subcommand == "setup":
-        try:
-            if args.schema is None:
-                check_extension_installed()
-            else:
-                check_schema_path(args.schema)
-            return services.setup(args.schema, args.build_only)
-        except ValueError as e:
-            sys.exit(f"gnome-night-shift setup: {e}")
+        services = NightShiftServices()
+        if args.subcommand == "setup":
+            try:
+                if args.schema is None:
+                    check_extension_installed()
+                else:
+                    check_schema_path(args.schema)
+                return services.setup(args.schema, args.build_only)
+            except ValueError as e:
+                sys.exit(f"gnome-night-shift setup: {e}")
 
-    elif args.subcommand == "start":
-        return services.start()
+        elif args.subcommand == "start":
+            return services.start()
 
-    elif args.subcommand == "stop":
-        return services.stop()
+        elif args.subcommand == "stop":
+            return services.stop()
 
-    elif args.subcommand == "run-once":
-        return services.run_once()
+        elif args.subcommand == "run-once":
+            return services.run_once()
 
-    elif args.subcommand == "teardown":
-        result = services.destroy()
-        forget_last_fetch()
-        return result
+        elif args.subcommand == "teardown":
+            result = services.destroy()
+            forget_last_fetch()
+            return result
 
 
 def main(argv=None):
@@ -136,12 +138,14 @@ def main(argv=None):
         prog="gnome-night-shift",
         description="Set up the systemd timers that run nocturne-shift",
     )
+
     parser.add_argument(
         "--version",
         action="version",
         version=f"%(prog)s {__version__}",
     )
-    _add_actions(parser.add_subparsers(dest="subcommand"))
+
+    # _add_actions(parser.add_subparsers(dest="subcommand"))
 
     args = parser.parse_args(argv)
     if args.subcommand is None:
@@ -152,10 +156,33 @@ def main(argv=None):
 
 
 def setup_arguments(subparsers):
+    fetch_parser = subparsers.add_parser(
+        "fetch",
+        prog="gnome-night-shift fetch",
+        help="Get sunrise/sunset times for location in schema",
+    )
+
     services_parser = subparsers.add_parser(
         "services",
         prog="nocturne-shift services",
         help="handle Night-Shift services",
+    )
+
+    fetch_parser.add_argument(
+        "--force",
+        action=store_true,
+        nargs="?",
+        metavar="SCHEMA_PATH",
+    )
+    fetch_parser.add_argument(
+        "--schema",
+        naction=store_true,
+        args="?",
+        metavar="SCHEMA_PATH",
+    )
+
+    fetch_parser.add_argument(
+        "-v", action="count", default=0, help="prints more information"
     )
 
     services_parser.add_argument(

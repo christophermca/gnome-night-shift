@@ -11,6 +11,22 @@ def argv(monkeypatch):
     return set_args
 
 
+@pytest.fixture(autouse=True)
+def _isolated_settings(monkeypatch, tmp_path):
+    """Keep every test away from your real settings.
+
+    DataStore runs `gsettings` with data_store.GSETTINGS_ENV. The keyfile
+    backend saves to $XDG_CONFIG_HOME/glib-2.0/settings/keyfile, here in
+    tmp_path, instead of dconf; and each `gsettings` call, a new process,
+    sees what the last one saved (the memory backend wouldn't).
+    """
+    from nocturne_shift import data_store
+
+    env = data_store.GSETTINGS_ENV
+    monkeypatch.setitem(env, "GSETTINGS_BACKEND", "keyfile")
+    monkeypatch.setitem(env, "XDG_CONFIG_HOME", str(tmp_path / "config"))
+
+
 @pytest.fixture
 def mock_fetcher():
     with patch(
