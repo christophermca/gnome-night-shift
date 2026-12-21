@@ -15,6 +15,23 @@ _CONTROL_CHARS = re.compile(
 )  # Removes non printable chars ie(<tab>,<null>)
 
 
+def _exec_start(
+    line: str, program: str | None, schema_path: str | None
+) -> str:
+    """Rebuild one ExecStart= line: swap in `program`, append the schema."""
+    unit_program, *args = shlex.split(line.removeprefix("ExecStart="))
+    if schema_path:
+        # -c and -w take the schema path themselves; otherwise watch it
+        if not args or args[-1] not in ("-c", WATCH_OPTION):
+            args.append(WATCH_OPTION)
+
+        args.append(_systemd_escape(schema_path))
+    # Escape only the paths we insert: the unit's own %h is meant for systemd
+    program = _systemd_escape(program) if program else unit_program
+    # shlex.join quotes a path with spaces; systemd accepts '...' quoting
+    return "ExecStart=" + shlex.join([program, *args]) + "\n"
+
+
 def _systemd_escape(value: str) -> str:
     """Make a path safe to write into an ExecStart= line.
 
@@ -56,6 +73,7 @@ def units_dir() -> Path:
 
 class Services:
     def __init__(self, source_dir="", target_dir=""):
+        print(f"welcome to the thunderdome: {source_dir} {target_dir}")
         self.source_dir = source_dir
         self.target_dir = target_dir
         # This user's systemd, over the session bus (what systemctl --user uses)
@@ -65,8 +83,11 @@ class Services:
             sys.exit("Error: Systemd units can ony be deployed on linux")
 
         list_of_units = []
+        print(f"findme: {self.source_dir}")
         with os.scandir(self.source_dir) as units:
+            print("CAN YOU HEAR ME")
             for unit in units:
+                print(unit)
                 list_of_units.append(unit)
 
         self.all_units = list_of_units
@@ -243,20 +264,3 @@ class Services:
         self.stop()
         self._remove_symlink()
         self._remove_generated_units()
-
-
-def _exec_start(
-    line: str, program: str | None, schema_path: str | None
-) -> str:
-    """Rebuild one ExecStart= line: swap in `program`, append the schema."""
-    unit_program, *args = shlex.split(line.removeprefix("ExecStart="))
-    if schema_path:
-        # -c and -w take the schema path themselves; otherwise watch it
-        if not args or args[-1] not in ("-c", WATCH_OPTION):
-            args.append(WATCH_OPTION)
-
-        args.append(_systemd_escape(schema_path))
-    # Escape only the paths we insert: the unit's own %h is meant for systemd
-    program = _systemd_escape(program) if program else unit_program
-    # shlex.join quotes a path with spaces; systemd accepts '...' quoting
-    return "ExecStart=" + shlex.join([program, *args]) + "\n"

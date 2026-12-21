@@ -8,11 +8,10 @@ import pytest
 
 from nocturne_shift import cli
 
-import gnome_night_shift_services
-from gnome_night_shift_services import Services
+from gnome_night_shift.services import *
 
 UNIT_DIR = (
-    Path(gnome_night_shift_services.__file__).parent / "systemd" / "user"
+    Path(gnome_night_shift.services.__file__).parent / "systemd" / "user"
 )
 SERVICE_UNITS = sorted(UNIT_DIR.glob("*.service"))
 TIMES = ("06:52", "18:51")

@@ -11,17 +11,31 @@ def argv(monkeypatch):
     return set_args
 
 
+@pytest.fixture(autouse=True)
+def _isolated_settings(monkeypatch, tmp_path):
+    """Keep every test away from your real settings.
+
+    DataStore runs `gsettings` with data_store.GSETTINGS_ENV. The keyfile
+    backend saves to $XDG_CONFIG_HOME/glib-2.0/settings/keyfile, here in
+    tmp_path, instead of dconf; and each `gsettings` call, a new process,
+    sees what the last one saved (the memory backend wouldn't).
+    """
+    from gnome_night_shift.core.data_store import main as data_store
+
+    env = data_store.GSETTINGS_ENV
+    monkeypatch.setitem(env, "GSETTINGS_BACKEND", "keyfile")
+    monkeypatch.setitem(env, "XDG_CONFIG_HOME", str(tmp_path / "config"))
+
+
 @pytest.fixture
 def mock_fetcher():
-    with patch(
-        "nocturne_shift.cli.GetTimeOfSunriseSunset", autospec=True
-    ) as fetcher:
+    with patch("nocturne_shift.cli.fetch", autospec=True) as fetcher:
         yield fetcher
 
 
 @pytest.fixture
 def mock_check():
-    with patch("nocturne_shift.cli.check") as check:
+    with patch("nocturne_shift.cli.day_or_night") as check:
         yield check
 
 

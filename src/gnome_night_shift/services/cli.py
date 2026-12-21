@@ -12,6 +12,7 @@ EXTENSION_UUID = "night-shift@christophermca.github.io"
 EXTENSION_SCHEMA_ID = "org.gnome.shell.extensions.night-shift"
 
 
+# SCHEMA ------------------------------
 def extension_schema_dir() -> Path:
     return (
         Path.home()
@@ -70,19 +71,6 @@ def check_extension_installed() -> None:
         )
 
 
-def register(subparsers):
-    """Entry point for nocturne-shift: add the `services` command, return its handler."""
-    services_parser = setup_arguments(subparsers)
-
-    def handler(args):
-        if args.subcommand is None:  # bare `nocturne-shift services`
-            services_parser.print_help()
-            return None  # nothing was done
-        return run(args)
-
-    return handler
-
-
 def forget_last_fetch() -> None:
     from gi.repository import Gio
     from nocturne_shift.bin.settings import Settings
@@ -136,12 +124,14 @@ def main(argv=None):
         prog="gnome-night-shift",
         description="Set up the systemd timers that run nocturne-shift",
     )
+
     parser.add_argument(
         "--version",
         action="version",
         version=f"%(prog)s {__version__}",
     )
-    _add_actions(parser.add_subparsers(dest="subcommand"))
+
+    # _add_actions(parser.add_subparsers(dest="subcommand"))
 
     args = parser.parse_args(argv)
     if args.subcommand is None:
@@ -149,65 +139,3 @@ def main(argv=None):
         return 2
     run(args)
     return 0
-
-
-def setup_arguments(subparsers):
-    services_parser = subparsers.add_parser(
-        "services",
-        prog="nocturne-shift services",
-        help="handle Night-Shift services",
-    )
-
-    services_parser.add_argument(
-        "--version",
-        action="version",
-        version=f"%(prog)s {__version__}",
-        help="Prints more information",
-    )
-
-    _add_actions(
-        services_parser.add_subparsers(
-            dest="subcommand",
-            prog="nocturne-shift services",
-        )
-    )
-
-    return services_parser
-
-
-def _add_actions(action_parser):
-    """setup/start/stop/run-once/teardown, shared by both commands."""
-    stop_action_parser = action_parser.add_parser(
-        "stop", help="Stops night-shift services"
-    )
-
-    start_action_parser = action_parser.add_parser(
-        "start", help="Starts night-shift services"
-    )
-
-    run_once_action_parser = action_parser.add_parser(
-        "run-once",
-        help="Runs the services now: fetch the times, then check day or night",
-    )
-
-    build_action_parser = action_parser.add_parser(
-        "setup", help="Builds night-shift services"
-    )
-
-    build_action_parser.add_argument(
-        "--build-only",
-        action="store_true",
-        help="Only build service units",
-    )
-
-    build_action_parser.add_argument(
-        "schema",
-        type=str,
-        action="store",
-        nargs="?",
-        help="Path to GObject schema",
-    )
-
-    teardown_action_parser = action_parser.add_parser(
-        "teardown", help="Removes linked systemd units"
-    )

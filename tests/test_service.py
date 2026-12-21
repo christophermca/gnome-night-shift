@@ -14,8 +14,8 @@ from pathlib import Path
 import pytest
 
 from unittest.mock import patch, call
-from gnome_night_shift_services import Services, NightShiftServices
-from gnome_night_shift_services.systemd_manager import SystemdError
+from gnome_night_shift.services import Services, NightShiftServices
+from gnome_night_shift.services.systemd_manager import SystemdError
 
 UNITS = ["a.timer", "a.service", "b.timer"]
 

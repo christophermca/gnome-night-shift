@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 
-from gnome_night_shift_services.cli import register
+from gnome_night_shift.services.cli import register
 
 NIGHT_SHIFT_XML = """<schemalist>
   <schema id="org.gnome.shell.extensions.night-shift"
