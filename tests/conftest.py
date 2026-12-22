@@ -29,21 +29,26 @@ def _isolated_settings(monkeypatch, tmp_path):
 
 @pytest.fixture
 def mock_fetcher():
-    with patch("nocturne_shift.cli.fetch", autospec=True) as fetcher:
+    # The units still run nocturne-shift 2.x (`-w`, `-c`): mock what its
+    # CLI calls. Switch these when the units run `gnome-night-shift fetch`.
+    with patch(
+        "nocturne_shift.cli.GetTimeOfSunriseSunset", autospec=True
+    ) as fetcher:
         yield fetcher
 
 
 @pytest.fixture
 def mock_check():
-    with patch("nocturne_shift.cli.day_or_night") as check:
+    with patch("nocturne_shift.cli.check") as check:
         yield check
 
 
 @pytest.fixture(autouse=True)
 def _no_real_settings():
     """The core CLI builds Settings/DataStore; fake them so nothing touches GSettings."""
-    with patch("nocturne_shift.cli.Settings"), patch(
-        "nocturne_shift.cli.DataStore"
+    with (
+        patch("nocturne_shift.cli.Settings"),
+        patch("nocturne_shift.cli.DataStore"),
     ):
         yield
 

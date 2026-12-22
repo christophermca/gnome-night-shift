@@ -28,7 +28,7 @@ def setup_arguments(subparsers):
     _add_service_actions(
         services_parser.add_subparsers(
             dest="subcommand",
-            prog="nocturne-shift services",
+            prog="gnome-night-shift services",
         )
     )
 
