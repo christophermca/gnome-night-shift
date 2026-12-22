@@ -1,46 +1,47 @@
 from .location import Location
+from ..logger import logr
+from datetime import datetime
+import importlib.metadata
+from nocturne_shift import fetch_times
 
 
 # 2.x -w logic
 def fetch(store, force=False, verbose=0):
+    print(f"verbose: {verbose}")
     use_geoclue = store.get("use-geoclue")
     try:
         if use_geoclue:
-            lat, lng = Location.locate()
+            location = Location()
+            lat, lng = location.locate()
         else:
             if (
                 store.get("static-latitude") is None
                 or store.get("static-longitude") is None
             ):
-                log.exception("no static location set")
+                logr.exception("no static location set")
 
             lat = float(store.get("static-latitude"))
             lng = float(store.get("static-longitude"))
 
-        result = nocturne_shift.fetch_times(lat, lng, verbose)
+        result = fetch_times(lat, lng, verbose)
 
         if result is None:
             return
 
-        # if check_now != False:
-        #     try:
-        #         times = store.get("times")
-        #     except Exception:
-        #         log.exception("Times data not found in store")
-
-        #     check(result.times, store, verbose)
-
         # save results
         times = (result.sunrise, result.sunset)
         store.set("times", times)
-        store.set("tzid", tzid)
+        store.set("tzid", result.tzid)
 
-        store.set("timestamp", datetime.now().format("second"))
+        store.set("timestamp", datetime.now().isoformat(timespec="seconds"))
         if store.get("services-version") is not None:
             store.set(
                 "services-version",
                 importlib.metadata.version("gnome-night-shift"),
             )  # gnome-night-shift version
 
+        if verbose > 0:
+            print(result)
+
     except Exception:
-        log.exception("fetch() failed")
+        logr.exception("fetch() failed")

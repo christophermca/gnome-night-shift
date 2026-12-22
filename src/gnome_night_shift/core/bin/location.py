@@ -5,9 +5,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import subprocess
-from .settings_store import _save, read
+from .settings_store import save, read
 import threading
-import logging
+from ..logger import logr
 
 from zoneinfo import ZoneInfo
 from collections import namedtuple
@@ -20,8 +20,6 @@ TIME_THRESHOLD = 3
 GEOCLUE_TIMEOUT = 30
 TIMEOUT = 15
 MAX_BYTES = 64 * 1024  # the response is ~1KB. Refuse anything larger
-
-log = logging.getLogger(__name__)
 
 
 class AccuracyLevel(IntEnum):
@@ -37,19 +35,24 @@ class AccuracyLevel(IntEnum):
 def _installed_version() -> str:
     """This package's version, like "0.7.6"; "" when it isn't installed."""
     try:
-        return version("nocturne-shift")
+        return version(__name__)
     except PackageNotFoundError:
         return ""
 
 
 def notice_error(data: str):
-    log.error("fetching sunrise/sunset times failed: %s", data)
+    logr.error("fetching sunrise/sunset times failed: %s", data)
 
 
 class Location:
-    use_geoclue: bool
+    use_geoclue: bool | None = None
+    agent: subprocess | None = None
+
+    def __init__(self):
+        pass
 
     def locate(
+        self,
         accuracy: AccuracyLevel = AccuracyLevel.CITY,
         timeout: int = GEOCLUE_TIMEOUT,
     ):
@@ -134,13 +137,13 @@ class Location:
             return coords
 
         except subprocess.TimeoutExpired as e:
-            log.warning(
+            logr.warning(
                 "geoclue gave no location within %s seconds", e.timeout
             )
             return None
 
         except subprocess.CalledProcessError as e:
-            log.error(
+            logr.error(
                 "where-am-i failed (exit %s): %s", e.returncode, e.stderr
             )
             return None
@@ -153,15 +156,9 @@ class Location:
                     self.agent = None
 
             except Exception:
-                log.exception("stopping geoclue agent failed")
+                logr.exception("stopping geoclue agent failed")
 
     def _get_static_location_from_settings(self) -> tuple[float, float]:
-
-        if self.settings is None:
-            log.error(
-                "no static location: settings unavailable",
-            )
-            return None
 
         lat = read("static-latitude")
         lng = read("static-longitude")
@@ -175,6 +172,6 @@ class Location:
             return static_location
 
         else:
-            log.warning(
+            logr.warning(
                 "no static location set: latitude or longitude is empty",
             )

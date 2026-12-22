@@ -1,21 +1,21 @@
-from ..data_store.main import DataStore
+from ..data_store.main import DataStore, extension_schema_dir
+from ..logger import logr
+
+schema_path = extension_schema_dir()
+store = DataStore(schema_path)
 
 
 def read(key):
-    return self.store.get(key)
+    return store.get(key)
 
 
-def _save(self, data) -> None:
-    if self.store is None:
-        log.error("unable to save %s: settings unavailable", ", ".join(data))
-        return
-
+def save(data) -> None:
     try:
         for key, value in data.items():
-            self.store.set(key, value)
+            store.set(key, value)
 
-        if self.verbose > 0:
+        if verbose > 0:
             pprint.pprint(data)
 
     except Exception:
-        log.exception("saving %s failed", ", ".join(data))
+        logr.exception("saving %s failed", ", ".join(data))

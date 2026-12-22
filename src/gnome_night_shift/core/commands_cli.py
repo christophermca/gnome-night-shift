@@ -1,4 +1,44 @@
-def setup_arguments(subparsers):
+def setup_services_cli(subparsers):
+    services_parser = subparsers.add_parser(
+        "services",
+        prog="gnome-night-shift services",
+        help="Handle gnome-night-shift services",
+    )
+
+    _add_service_actions(
+        services_parser.add_subparsers(
+            dest="subcommand",
+            prog="nocturne-shift services",
+        )
+    )
+
+    return services_parser
+
+
+def setup_check_cli(subparsers):
+    check_parser = subparsers.add_parser(
+        "check",
+        prog="gnome-night-shift check",
+        help="Checks the current time with sunrise/sunset times:w",
+    )
+
+    check_parser.add_argument(
+        "--schema",
+        action="store_true",
+    )
+
+    check_parser.add_argument(
+        "-v",
+        "--verbose",
+        action="count",
+        default=0,
+        help="prints more information",
+    )
+
+    return check_parser
+
+
+def setup_fetcher_cli(subparsers):
     fetch_parser = subparsers.add_parser(
         "fetch",
         prog="gnome-night-shift fetch",
@@ -16,23 +56,14 @@ def setup_arguments(subparsers):
     )
 
     fetch_parser.add_argument(
-        "-v", action="count", default=0, help="prints more information"
+        "-v",
+        "--verbose",
+        action="count",
+        default=0,
+        help="prints more information",
     )
 
-    services_parser = subparsers.add_parser(
-        "services",
-        prog="gnome-night-shift services",
-        help="Handle gnome-night-shift services",
-    )
-
-    _add_service_actions(
-        services_parser.add_subparsers(
-            dest="subcommand",
-            prog="nocturne-shift services",
-        )
-    )
-
-    return services_parser
+    return fetch_parser
 
 
 def _add_service_actions(action_parser):

@@ -1,31 +1,20 @@
 import argparse
 import sys
 import importlib.metadata
-from pathlib import Path
+from gnome_night_shift.core.data_store.main import (
+    extension_schema_dir,
+    EXTENSION_SCHEMA_ID,
+)
 
 try:
     __version__ = importlib.metadata.version("gnome-night-shift")
 except importlib.metadata.PackageNotFoundError:
     __version__ = "unknown"
 
-EXTENSION_UUID = "night-shift@christophermca.github.io"
-EXTENSION_SCHEMA_ID = "org.gnome.shell.extensions.night-shift"
+schemas = extension_schema_dir()
 
 
-# SCHEMA ------------------------------
-def extension_schema_dir() -> Path:
-    return (
-        Path.home()
-        / ".local"
-        / "share"
-        / "gnome-shell"
-        / "extensions"
-        / EXTENSION_UUID
-        / "schemas"
-    )
-
-
-def night_shift_schema(schema_dir):
+def night_shift_schema(schema_dir: str):
     """The Night Shift extension's schema compiled in `schema_dir`, or None.
 
     Looked up by its ID, the way nocturne-shift (0.7.3+) finds it, so a
@@ -62,7 +51,6 @@ def check_extension_installed() -> None:
     or save their settings, so they do nothing. Say so now instead.
     """
 
-    schemas = extension_schema_dir()
     if night_shift_schema(schemas) is None:
         raise ValueError(
             "the Night Shift extension isn't installed "
@@ -76,7 +64,7 @@ def forget_last_fetch() -> None:
     from nocturne_shift.bin.settings import Settings
     from nocturne_shift.data_store import DataStore
 
-    settings = Settings(DataStore(str(extension_schema_dir())))
+    settings = Settings(DataStore(str(schemas())))
     if not settings.available:
         return
     settings.set("timestamp", "")
