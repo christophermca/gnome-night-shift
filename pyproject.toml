@@ -44,8 +44,8 @@ gnome-night-shift = "gnome_night_shift.core.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"gnone-night-shift.services" = ["systemd/user/*.timer", "systemd/user/*.service"]
-"gnone-night-shift.core" = ["schema/*.gschema.xml", "schemas/gschemas.compiled"]
+"gnome-night-shift.services" = ["systemd/user/*.timer", "systemd/user/*.service"]
+"gnome-night-shift.core" = ["schema/*.gschema.xml", "schemas/gschemas.compiled"]
 
 [tool.setuptools_scm]
 tag_regex = '^v(?P<version>\d+\.\d+\.\d+)$'
