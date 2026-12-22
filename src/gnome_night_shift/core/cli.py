@@ -2,7 +2,14 @@ import argparse
 import sys
 import importlib.metadata
 from pathlib import Path
-from .helpers import _add_service_actions, setup_arguments
+from .commands_cli import (
+    setup_services_cli,
+    setup_fetcher_cli,
+    setup_check_cli,
+)
+from .data_store import DataStore, extension_schema_dir
+
+store_path: str = extension_schema_dir()
 
 try:
     __version__ = importlib.metadata.version("gnome-night-shift")
@@ -31,7 +38,9 @@ def main(argv=None):
 
     subparsers = parser.add_subparsers(dest="command")
 
-    services_parser = setup_arguments(subparsers)
+    check_parser = setup_check_cli(subparsers)
+    fetcher_parser = setup_fetcher_cli(subparsers)
+    services_parser = setup_services_cli(subparsers)
 
     args = parser.parse_args(argv)
 
@@ -39,12 +48,23 @@ def main(argv=None):
         if args.subcommand is None:
             services_parser.print_help()
             return 2
-        from gnome_night_shift.services.cli import run
+        from gnome_night_shift.services.cli import run as services_handler
 
-        run(args)
+        services_handler(args)
         return 0
+
     if args.command == "fetch":
-        print("fetch is coming soon")
+        from ..core.bin.fetch import fetch as fetcher
+
+        store = DataStore(store_path)
+        fetcher(store, verbose=args.verbose)
+        return 0
+
+    if args.command == "check":
+        from ..core.bin.check import check
+
+        store = DataStore(store_path)
+        check(store, verbose=args.verbose)
         return 0
 
     parser.print_help()

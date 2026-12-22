@@ -1,10 +1,8 @@
 import os
-import logging
 import subprocess
+from pathlib import Path
 from .handle_gvariant import from_gvariant, to_gvariant
-
-log = logging.getLogger(__name__)
-
+from ..logger import logr
 
 # The schemas nocturne-shift stores its data in, in order of preference:
 # the Night Shift GNOME extension's, then nocturne-shift's own (for use
@@ -21,6 +19,97 @@ NO_SYSTEM_SCHEMAS = {
     "XDG_DATA_HOME": "/nonexistent",
     "XDG_DATA_DIRS": "/nonexistent",
 }
+
+EXTENSION_UUID = "night-shift@christophermca.github.io"
+EXTENSION_SCHEMA_ID = "org.gnome.shell.extensions.night-shift"
+
+
+# SCHEMA ------------------------------
+def extension_schema_dir() -> Path:
+    return (
+        Path.home()
+        / ".local"
+        / "share"
+        / "gnome-shell"
+        / "extensions"
+        / EXTENSION_UUID
+        / "schemas"
+    )
+
+
+class DataStore:
+
+    def __init__(self, schema_path: str):
+        self.schema_path = schema_path
+
+        self.schema_id: str | None = None
+        self._types: dict[str, str] = {}
+
+        try:
+            self.schema_id = _find_schema(self.schema_path)
+            self._types = _key_types(self.schema_path, self.schema_id)
+
+        except Exception as e:
+            logr.error("settings unavailable, nothing will be saved (%s)", e)
+            self.schema_id = None
+
+    def get_keys(self) -> list[str]:
+        return sorted(self._types)
+
+    def get(self, key: str):
+        if self.schema_id is None:
+            return None
+
+        if key not in self._types:
+            logr.warning(
+                "no `%s` in the schema located at: %s", key, self.schema_path
+            )
+            return None
+
+        try:
+            result = _gsettings(self.schema_path, "get", self.schema_id, key)
+        except LookupError as e:
+            logr.error("reading %s failed: %s", key, e)
+            return None
+
+        if result.returncode != 0:
+            logr.error("reading %s failed: %s", key, result.stderr.strip())
+            return None
+
+        try:
+            return from_gvariant(result.stdout.strip())
+
+        except (ValueError, SyntaxError):
+            logr.error("can't read %s: %r", key, result.stdout.strip())
+            return None
+
+    def set(self, key: str, value) -> int:
+        if self.schema_id is None:
+            raise AttributeError("`schema_id` is None")
+
+        # An older extension schema may not have a key a newer nocturne-shift saves
+        if key not in self._types:
+            logr.warning(
+                "not saving %s: the schema in %s has no such key",
+                key,
+                self.schema_path,
+            )
+            return
+
+        try:
+            text = to_gvariant(value, self._types[key])
+        except TypeError as e:
+            raise TypeError(f"can't save {key}: {e}") from None
+
+        result = _gsettings(self.schema_path, "set", self.schema_id, key, text)
+        if result.returncode != 0:
+            raise ValueError(f"saving {key} failed: {result.stderr.strip()}")
+
+        return result.returncode
+
+    @property
+    def available(self) -> bool:
+        return self.schema_id is not None
 
 
 def _gsettings(path: str, *args, env=GSETTINGS_ENV):
@@ -95,76 +184,3 @@ def _key_types(schema_path, schema_id) -> dict[str, str]:
         except LookupError as e:
             log.warning("ignoring %s: %s", key, e)
     return types
-
-
-class DataStore:
-
-    def __init__(self, schema_path: str):
-        self.schema_path = schema_path
-
-        self.schema_id: str | None = None
-        self._types: dict[str, str] = {}
-
-        try:
-            self.schema_id = _find_schema(self.schema_path)
-            self._types = _key_types(self.schema_path, self.schema_id)
-
-        except Exception as e:
-            log.error("settings unavailable, nothing will be saved (%s)", e)
-            self.schema_id = None
-
-    def get_keys(self) -> list[str]:
-        return sorted(self._types)
-
-    def get(self, key: str):
-        if self.schema_id is None:
-            return None
-
-        if key not in self._types:
-            log.warning("no %s in the schema in %s", key, self.schema_path)
-            return None
-
-        try:
-            result = _gsettings(self.schema_path, "get", self.schema_id, key)
-        except LookupError as e:
-            log.error("reading %s failed: %s", key, e)
-            return None
-
-        if result.returncode != 0:
-            log.error("reading %s failed: %s", key, result.stderr.strip())
-            return None
-
-        try:
-            return from_gvariant(result.stdout.strip())
-
-        except (ValueError, SyntaxError):
-            log.error("can't read %s: %r", key, result.stdout.strip())
-            return None
-
-    def set(self, key: str, value) -> int:
-        if self.schema_id is None:
-            raise AttributeError("`schema_id` is None")
-
-        # An older extension schema may not have a key a newer nocturne-shift saves
-        if key not in self._types:
-            log.warning(
-                "not saving %s: the schema in %s has no such key",
-                key,
-                self.schema_path,
-            )
-            return
-
-        try:
-            text = to_gvariant(value, self._types[key])
-        except TypeError as e:
-            raise TypeError(f"can't save {key}: {e}") from None
-
-        result = _gsettings(self.schema_path, "set", self.schema_id, key, text)
-        if result.returncode != 0:
-            raise ValueError(f"saving {key} failed: {result.stderr.strip()}")
-
-        return result.returncode
-
-    @property
-    def available(self) -> bool:
-        return self.schema_id is not None
