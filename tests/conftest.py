@@ -20,7 +20,7 @@ def _isolated_settings(monkeypatch, tmp_path):
     tmp_path, instead of dconf; and each `gsettings` call, a new process,
     sees what the last one saved (the memory backend wouldn't).
     """
-    from nocturne_shift import data_store
+    from gnome_night_shift.core.data_store import main as data_store
 
     env = data_store.GSETTINGS_ENV
     monkeypatch.setitem(env, "GSETTINGS_BACKEND", "keyfile")
@@ -29,15 +29,13 @@ def _isolated_settings(monkeypatch, tmp_path):
 
 @pytest.fixture
 def mock_fetcher():
-    with patch(
-        "nocturne_shift.cli.GetTimeOfSunriseSunset", autospec=True
-    ) as fetcher:
+    with patch("nocturne_shift.cli.fetch", autospec=True) as fetcher:
         yield fetcher
 
 
 @pytest.fixture
 def mock_check():
-    with patch("nocturne_shift.cli.check") as check:
+    with patch("nocturne_shift.cli.day_or_night") as check:
         yield check
 
 

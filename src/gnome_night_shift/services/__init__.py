@@ -1,7 +1,5 @@
 from pathlib import Path
 from .services import Services
-from .cli import setup_arguments
-from gnome_night_shift.core import *
 
 service_module_dir = Path(__file__).parent
 source_units_dir = service_module_dir / "systemd" / "user"

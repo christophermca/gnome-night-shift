@@ -7,11 +7,7 @@ import json
 
 import pytest
 
-import nocturne_shift
-from nocturne_shift import data_store
-from nocturne_shift.data_store import DataStore
-from nocturne_shift.bin.get_sunrise_sunset import GetTimeOfSunriseSunset
-from nocturne_shift.bin.settings import Settings
+from gnome_night_shift.core.data_store.main import DataStore
 
 SCHEMA_XML = next(
     (Path(nocturne_shift.__file__).parent / "schemas").glob("*.gschema.xml")

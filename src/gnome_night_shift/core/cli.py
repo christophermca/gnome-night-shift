@@ -34,3 +34,18 @@ def main(argv=None):
     services_parser = setup_arguments(subparsers)
 
     args = parser.parse_args(argv)
+
+    if args.command == "services":
+        if args.subcommand is None:
+            services_parser.print_help()
+            return 2
+        from gnome_night_shift.services.cli import run
+
+        run(args)
+        return 0
+    if args.command == "fetch":
+        print("fetch is coming soon")
+        return 0
+
+    parser.print_help()
+    return 2

@@ -2,7 +2,10 @@ import re
 
 import pytest
 
-from nocturne_shift.handle_gvariant import from_gvariant, to_gvariant
+from gnome_night_shift.core.data_store.handle_gvariant import (
+    from_gvariant,
+    to_gvariant,
+)
 
 SUNRISE_TIME = "2026-09-25T06:52:10-04:00"
 SUNSET_TIME = "2026-09-25T18:51:30-04:00"
