@@ -64,7 +64,7 @@ def test_unit_execstart_is_a_valid_command(
 def test_setup_with_schema_keeps_what_each_unit_does(
     unit, tmp_path, argv, mock_fetcher, mock_check
 ):
-    mock_fetcher.return_value.times = TIMES
+    mock_fetcher.return_value.sunrise, mock_fetcher.return_value.sunset = TIMES
 
     def runs_check(text):
         exec_start = next(
