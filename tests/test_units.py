@@ -8,7 +8,8 @@ import pytest
 
 from nocturne_shift import cli
 
-from gnome_night_shift.services import *
+import gnome_night_shift.services
+from gnome_night_shift.services import Services
 
 UNIT_DIR = (
     Path(gnome_night_shift.services.__file__).parent / "systemd" / "user"
