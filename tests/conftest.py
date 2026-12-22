@@ -29,14 +29,14 @@ def _isolated_settings(monkeypatch, tmp_path):
 
 @pytest.fixture
 def mock_fetcher():
-    """nocturne-shift 3's fetch_times(), as its CLI calls it: no network."""
+    """nocturne-shift v3.x fetch_times(), as its CLI calls it: no network."""
     with patch("nocturne_shift.cli.fetch_times", autospec=True) as fetcher:
         yield fetcher
 
 
 @pytest.fixture
 def mock_check():
-    """nocturne-shift 3's day_or_night(), as its CLI calls it."""
+    """nocturne-shift v3.x day_or_night(), as its CLI calls it."""
     with patch("nocturne_shift.cli.day_or_night", autospec=True) as check:
         yield check
 
