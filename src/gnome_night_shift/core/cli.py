@@ -70,7 +70,7 @@ def main(argv=None):
         from ..core.bin.fetch import fetch as fetcher
 
         store = DataStore(args.schema or store_path)
-        fetcher(store, verbose=args.verbose)
+        fetcher(store, force=args.force, verbose=args.verbose)
         return 0
 
     if args.command == "check":
