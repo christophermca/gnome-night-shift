@@ -20,15 +20,25 @@ except importlib.metadata.PackageNotFoundError:
 
 
 def main(argv=None):
-    """The `gnome-night-shift` command: setup/start/stop/run-once/teardown.
+    """The `gnome-night-shift` command: fetch, check, and services ...
 
     gnome-night-shift needs a command of its own so `pipx install
     gnome-night-shift` links one onto PATH (pipx only links the commands of
     the package it installs, not those of its dependencies).
     """
+
     parser = argparse.ArgumentParser(
         prog="gnome-night-shift",
-        description="saves output from nocturne-shift and exports an api to control this projects systemd units ",
+        description=(
+            "Switch GNOME between light and dark at sunrise and sunset, "
+            "for the Night Shift extension."
+        ),
+        epilog=(
+            "first time:  gnome-night-shift services setup\n"
+            "run now:     gnome-night-shift services run-once\n"
+            "remove:      gnome-night-shift services teardown"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
     parser.add_argument(
