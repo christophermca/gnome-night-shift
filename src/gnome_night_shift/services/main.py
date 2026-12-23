@@ -94,7 +94,6 @@ class Services:
         source = source if source is not None else self.source_dir
         Path(self.target_dir).mkdir(parents=True, exist_ok=True)
         for unit in self.all_units:
-            print(f"UNIT_PATH: {unit.name}, {source}")
             if unit.is_file():
                 try:
                     src = f"{source}/{unit.name}"
@@ -102,14 +101,10 @@ class Services:
                     os.symlink(src, target)
                 except FileExistsError:
                     if os.path.islink(target):
-                        print(f"is link, target:{target}, src: {unit.path}")
                         os.remove(target)
                         os.symlink(src, target)
                     else:
                         print(f"skipping {unit.name} :: file exists")
-                finally:
-                    print("+++++")
-                    print(f"SYMLINKED {unit.name}\n")
 
     def _create_units(self, schema=None, tmp_dir=None):
         self.target_dir.mkdir(parents=True, exist_ok=True)
@@ -198,9 +193,6 @@ class Services:
                 except FileNotFoundError:
                     print(f"{unit.name} was not found")
                     pass
-                finally:
-                    print("-----")
-                    print(f"Removed {unit.name}\n")
 
         self._daemon_reload()
 
