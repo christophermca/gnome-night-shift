@@ -1,0 +1,58 @@
+name: AI-assisted code badge
+
+# Publishes the share of AI-assisted lines as a shields.io endpoint badge:
+# .github/scripts/ai_assisted_badge.py writes the JSON, this pushes it to the
+# badges branch. Public repos only: shields.io can't read a private repo.
+#
+# README:
+# [![AI-assisted code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/OWNER/REPO/badges/ai-assisted.json)](https://github.com/OWNER/REPO/actions/workflows/ai-assisted-badge.yml)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # push the badge JSON to the badges branch
+
+concurrency:
+  group: ai-assisted-badge
+  cancel-in-progress: true
+
+env:
+  PATHS: "src"                         # folders to count
+  EXTENSIONS: ".js .css .xml .py"      # file types to count
+  AI_NAMES: "Claude"                   # co-author names that count as AI
+  BADGE_FILE: ${{ github.workspace }}/../ai-assisted.json   # outside the checkout
+
+jobs:
+  badge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # git blame needs the full history
+
+      - name: Count AI-assisted lines
+        run: python3 .github/scripts/ai_assisted_badge.py
+
+      - name: Switch to the badges branch
+        run: |
+          if git ls-remote --exit-code --heads origin badges >/dev/null; then
+            git switch badges
+          else
+            git switch --orphan badges
+          fi
+
+      - name: Publish the badge
+        run: |
+          cp "$BADGE_FILE" ai-assisted.json
+          git add ai-assisted.json
+          if git diff --cached --quiet; then
+            echo "Badge unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Update AI-assisted code badge"
+          git push origin badges

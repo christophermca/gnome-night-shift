@@ -1,6 +1,5 @@
 from pathlib import Path
-from .services import Services
-from .cli import setup_arguments
+from .main import Services
 
 service_module_dir = Path(__file__).parent
 source_units_dir = service_module_dir / "systemd" / "user"

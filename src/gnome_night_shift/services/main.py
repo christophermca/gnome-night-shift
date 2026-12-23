@@ -8,11 +8,24 @@ from pathlib import Path
 
 from .systemd_manager import SystemdError, SystemdManager
 
-WATCH_OPTION = "-w"
-COMMAND = "nocturne-shift"
+COMMAND = "gnome-night-shift"
 _CONTROL_CHARS = re.compile(
     r"[\x00-\x1f\x7f]"
 )  # Removes non printable chars ie(<tab>,<null>)
+
+
+def _exec_start(
+    line: str, program: str | None, schema_path: str | None
+) -> str:
+    """Rebuild one ExecStart= line: swap in `program`, append the schema."""
+    unit_program, *args = shlex.split(line.removeprefix("ExecStart="))
+    if schema_path:
+        # fetch and check read the settings from this folder
+        args += ["--schema", _systemd_escape(schema_path)]
+    # Escape only the paths we insert: the unit's own %h is meant for systemd
+    program = _systemd_escape(program) if program else unit_program
+    # shlex.join quotes a path with spaces; systemd accepts '...' quoting
+    return "ExecStart=" + shlex.join([program, *args]) + "\n"
 
 
 def _systemd_escape(value: str) -> str:
@@ -28,7 +41,7 @@ def _systemd_escape(value: str) -> str:
 
 
 def find_command(name: str = COMMAND) -> str | None:
-    """Absolute path of the `nocturne-shift` that belongs to this install.
+    """Absolute path of the `gnome-night-shift` that belongs to this install.
 
     pip puts a package's commands next to the Python that runs it: a pipx
     venv's bin/ (per-user or --global), a plain venv's bin/. Look there
@@ -81,7 +94,6 @@ class Services:
         source = source if source is not None else self.source_dir
         Path(self.target_dir).mkdir(parents=True, exist_ok=True)
         for unit in self.all_units:
-            print(f"UNIT_PATH: {unit.name}, {source}")
             if unit.is_file():
                 try:
                     src = f"{source}/{unit.name}"
@@ -89,14 +101,10 @@ class Services:
                     os.symlink(src, target)
                 except FileExistsError:
                     if os.path.islink(target):
-                        print(f"is link, target:{target}, src: {unit.path}")
                         os.remove(target)
                         os.symlink(src, target)
                     else:
                         print(f"skipping {unit.name} :: file exists")
-                finally:
-                    print("+++++")
-                    print(f"SYMLINKED {unit.name}\n")
 
     def _create_units(self, schema=None, tmp_dir=None):
         self.target_dir.mkdir(parents=True, exist_ok=True)
@@ -185,9 +193,6 @@ class Services:
                 except FileNotFoundError:
                     print(f"{unit.name} was not found")
                     pass
-                finally:
-                    print("-----")
-                    print(f"Removed {unit.name}\n")
 
         self._daemon_reload()
 
@@ -243,20 +248,3 @@ class Services:
         self.stop()
         self._remove_symlink()
         self._remove_generated_units()
-
-
-def _exec_start(
-    line: str, program: str | None, schema_path: str | None
-) -> str:
-    """Rebuild one ExecStart= line: swap in `program`, append the schema."""
-    unit_program, *args = shlex.split(line.removeprefix("ExecStart="))
-    if schema_path:
-        # -c and -w take the schema path themselves; otherwise watch it
-        if not args or args[-1] not in ("-c", WATCH_OPTION):
-            args.append(WATCH_OPTION)
-
-        args.append(_systemd_escape(schema_path))
-    # Escape only the paths we insert: the unit's own %h is meant for systemd
-    program = _systemd_escape(program) if program else unit_program
-    # shlex.join quotes a path with spaces; systemd accepts '...' quoting
-    return "ExecStart=" + shlex.join([program, *args]) + "\n"
