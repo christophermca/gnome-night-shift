@@ -14,14 +14,14 @@ def _coordinates(store):
             logr.warning("geoclue found no location: set a static location")
         return coords
 
-    lat = store.get("static-latitude")
-    lng = store.get("static-longitude")
+    lat, lng = store.get("static-latitude"), store.get("static-longitude")
     if not lat or not lng:  # "" is the schema's default
         logr.warning(
             "no location: turn on automatic location detection, or set a "
             "static latitude and longitude in the extension's preferences"
         )
         return None
+
     try:
         return float(lat), float(lng)
     except ValueError:
@@ -29,16 +29,13 @@ def _coordinates(store):
         return None
 
 
-# 2.x -w logic
 def fetch(store, force=False, verbose=0):
     coords = _coordinates(store)
     if coords is None:
         return
     lat, lng = coords
-
     try:
         result = fetch_times(lat, lng, verbose)
-
         if result is None:
             return
 
