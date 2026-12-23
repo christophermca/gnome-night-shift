@@ -48,20 +48,20 @@ def migrate_units(units: Path | None = None, services=None) -> bool:
     if not units.is_dir() or not has_old_units(units):
         return False
 
-        if services is None:
-            from . import NightShiftServices
+    if services is None:
+        from . import NightShiftServices
 
-            services = NightShiftServices()
+        services = NightShiftServices()
 
-        schema = old_schema(units)
-        services._create_units(schema, units)
-        services._daemon_reload()
+    schema = old_schema(units)
+    services._create_units(schema, units)
+    services._daemon_reload()
 
-        logr.warning(
-            "updated the Night Shift timers to run gnome-night-shift "
-            "instead of nocturne-shift"
-        )
-        return True
+    logr.warning(
+        "updated the Night Shift timers to run gnome-night-shift "
+        "instead of nocturne-shift"
+    )
+    return True
 
 
 def _command(argv: list[str]) -> list[str]:
