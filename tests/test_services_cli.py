@@ -342,7 +342,9 @@ def test_legacy_commands_are_left_out_of_help(capsys):
         main(["--help"])
 
     out = capsys.readouterr().out
-    for listed in ("check", "fetch", "services"):
-        assert f"    {listed}" in out
-    for hidden in ("setup", "start", "stop", "run-once", "teardown"):
-        assert hidden not in out
+    # The list of commands: the lines between "COMMAND" and "options:"
+    commands = out.split("COMMAND\n", 2)[-1].split("options:")[0]
+    listed = [
+        line.split()[0] for line in commands.splitlines() if line.strip()
+    ]
+    assert listed == ["check", "fetch", "services"]
