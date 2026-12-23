@@ -3,9 +3,11 @@ import sys
 import importlib.metadata
 from pathlib import Path
 from .commands_cli import (
+    LEGACY_SERVICE_ACTIONS,
     setup_services_cli,
     setup_fetcher_cli,
     setup_check_cli,
+    setup_legacy_aliases,
 )
 from .data_store import DataStore, extension_schema_dir
 
@@ -35,13 +37,25 @@ def main(argv=None):
         version=f"%(prog)s {__version__}",
     )
 
-    subparsers = parser.add_subparsers(dest="command")
+    # metavar: list only the current commands, not the hidden 1.x aliases
+    subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
 
     check_parser = setup_check_cli(subparsers)
     fetcher_parser = setup_fetcher_cli(subparsers)
     services_parser = setup_services_cli(subparsers)
+    setup_legacy_aliases(subparsers)
 
     args = parser.parse_args(argv)
+
+    # 1.x: `gnome-night-shift setup` is now `gnome-night-shift services setup`
+    if args.command in LEGACY_SERVICE_ACTIONS:
+        print(
+            f"gnome-night-shift: `{args.command}` is now "
+            f"`gnome-night-shift services {args.command}`",
+            file=sys.stderr,
+        )
+        args.subcommand = args.command
+        args.command = "services"
 
     if args.command == "services":
         if args.subcommand is None:
