@@ -49,3 +49,4 @@ backend ignores system packages), add `--backend pip`.
 
 
 [![Publish to PyPI](https://github.com/christophermca/gnome-night-shift/actions/workflows/test.yml/badge.svg)](https://github.com/christophermca/gnome-night-shift/actions/workflows/test.yml)
+[![AI-assisted code](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/christophermca/gnome-night-shift/badges/ai-assisted.json)](https://github.com/christophermca/gnome-night-shift/actions/workflows/ai-assisted-badge.yml)
