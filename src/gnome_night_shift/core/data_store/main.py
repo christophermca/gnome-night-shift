@@ -50,7 +50,7 @@ class DataStore:
             self._types = _key_types(self.schema_path, self.schema_id)
 
         except Exception as e:
-            logr.error("settings unavailable, nothing will be saved (%s)", e)
+            logr.error("schema not found, nothing will be saved (%s)", e)
             self.schema_id = None
 
     def get_keys(self) -> list[str]:
