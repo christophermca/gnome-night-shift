@@ -3,7 +3,7 @@ import logging
 
 class Logger:
     def set_log_level(self, str):
-        print("`set_log_level` will be availabe in a future release")
+        print("`set_log_level` will be available in a future release")
         # self.log
         pass
 
