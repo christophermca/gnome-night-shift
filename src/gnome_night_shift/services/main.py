@@ -69,7 +69,6 @@ def units_dir() -> Path:
 
 class Services:
     def __init__(self, source_dir="", target_dir=""):
-        print(f"welcome to the thunderdome: {source_dir} {target_dir}")
         self.source_dir = source_dir
         self.target_dir = target_dir
         # This user's systemd, over the session bus (what systemctl --user uses)
@@ -79,11 +78,8 @@ class Services:
             sys.exit("Error: Systemd units can ony be deployed on linux")
 
         list_of_units = []
-        print(f"findme: {self.source_dir}")
         with os.scandir(self.source_dir) as units:
-            print("CAN YOU HEAR ME")
             for unit in units:
-                print(unit)
                 list_of_units.append(unit)
 
         self.all_units = list_of_units

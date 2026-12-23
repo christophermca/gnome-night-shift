@@ -7,7 +7,6 @@ from nocturne_shift import fetch_times
 
 # 2.x -w logic
 def fetch(store, force=False, verbose=0):
-    print(f"verbose: {verbose}")
     use_geoclue = store.get("use-geoclue")
     try:
         if use_geoclue:
