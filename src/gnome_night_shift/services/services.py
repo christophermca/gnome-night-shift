@@ -9,7 +9,7 @@ from pathlib import Path
 from .systemd_manager import SystemdError, SystemdManager
 
 WATCH_OPTION = "-w"
-COMMAND = "nocturne-shift"
+COMMAND = "gnome-night-shift"
 _CONTROL_CHARS = re.compile(
     r"[\x00-\x1f\x7f]"
 )  # Removes non printable chars ie(<tab>,<null>)
@@ -45,7 +45,7 @@ def _systemd_escape(value: str) -> str:
 
 
 def find_command(name: str = COMMAND) -> str | None:
-    """Absolute path of the `nocturne-shift` that belongs to this install.
+    """Absolute path of the `gnome-night-shift` that belongs to this install.
 
     pip puts a package's commands next to the Python that runs it: a pipx
     venv's bin/ (per-user or --global), a plain venv's bin/. Look there
