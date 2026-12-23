@@ -8,8 +8,11 @@ systemd timers (`gnome-night-shift`) for the Night Shift extension
 The helper for the [Night Shift GNOME extension](https://github.com/christophermca/gnome-shell-extension-night-shift):
 it switches GNOME between light and dark at sunrise and sunset.
 
-It installs [`nocturne-shift`](https://pypi.org/project/nocturne-shift/) and the
-systemd timers that run it, managed with the `gnome-night-shift` command:
+It installs [`nocturne-shift`](https://pypi.org/project/nocturne-shift/) and
+uses it to get the sunrise/sunset times and check the current time against the
+sunrise/sunset times.
+
+systemd timers that run it, managed with the `gnome-night-shift services` command:
 
 ```sh
 # Services-cli
@@ -27,7 +30,7 @@ gnome-night-shift check     # Takes place of nocturne-shift -c
 It talks to your user systemd over the session bus (the D-Bus API that
 `systemctl --user` uses), so it doesn't need `systemctl` itself.
 
-Install the Night Shift extension first, then run `gnome-night-shift setup`
+Install the Night Shift extension first, then run `gnome-night-shift services setup`
 once. Without a `SCHEMA_PATH` it uses the schemas GNOME Shell installed with
 the extension, in
 `~/.local/share/gnome-shell/extensions/night-shift@christophermca.github.io/schemas`,
