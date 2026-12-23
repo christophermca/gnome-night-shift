@@ -182,5 +182,5 @@ def _key_types(schema_path, schema_id) -> dict[str, str]:
         try:
             types[key] = _key_type(schema_path, schema_id, key)
         except LookupError as e:
-            log.warning("ignoring %s: %s", key, e)
+            logr.warning("ignoring %s: %s", key, e)
     return types

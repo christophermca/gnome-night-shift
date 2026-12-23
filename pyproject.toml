@@ -45,7 +45,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "gnome_night_shift.services" = ["systemd/user/*.timer", "systemd/user/*.service"]
-"gnome_night_shift.core" = ["schema/*.gschema.xml", "schemas/gschemas.compiled"]
+"gnome_night_shift.core" = ["schemas/*.gschema.xml", "schemas/gschemas.compiled"]
 
 [tool.setuptools_scm]
 tag_regex = '^v(?P<version>\d+\.\d+\.\d+)$'

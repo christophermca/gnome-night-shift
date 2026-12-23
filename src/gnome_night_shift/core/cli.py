@@ -56,14 +56,14 @@ def main(argv=None):
     if args.command == "fetch":
         from ..core.bin.fetch import fetch as fetcher
 
-        store = DataStore(store_path)
+        store = DataStore(args.schema or store_path)
         fetcher(store, verbose=args.verbose)
         return 0
 
     if args.command == "check":
         from ..core.bin.check import check
 
-        store = DataStore(store_path)
+        store = DataStore(args.schema or store_path)
         check(store, verbose=args.verbose)
         return 0
 

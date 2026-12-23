@@ -6,7 +6,7 @@ import pytest
 @pytest.fixture
 def argv(monkeypatch):
     def set_args(*args):
-        monkeypatch.setattr("sys.argv", ["nocturne-shift", *args])
+        monkeypatch.setattr("sys.argv", ["gnome-night-shift", *args])
 
     return set_args
 
@@ -29,13 +29,19 @@ def _isolated_settings(monkeypatch, tmp_path):
 
 @pytest.fixture
 def mock_fetcher():
-    with patch("nocturne_shift.cli.fetch", autospec=True) as fetcher:
+    """gnome-night-shift's fetch(), as `gnome-night-shift fetch` calls it."""
+    with patch(
+        "gnome_night_shift.core.bin.fetch.fetch", autospec=True
+    ) as fetcher:
         yield fetcher
 
 
 @pytest.fixture
 def mock_check():
-    with patch("nocturne_shift.cli.day_or_night") as check:
+    """gnome-night-shift's check(), as `gnome-night-shift check` calls it."""
+    with patch(
+        "gnome_night_shift.core.bin.check.check", autospec=True
+    ) as check:
         yield check
 
 

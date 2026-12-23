@@ -8,7 +8,7 @@ def setup_services_cli(subparsers):
     _add_service_actions(
         services_parser.add_subparsers(
             dest="subcommand",
-            prog="nocturne-shift services",
+            prog="gnome-night-shift services",
         )
     )
 
@@ -24,7 +24,8 @@ def setup_check_cli(subparsers):
 
     check_parser.add_argument(
         "--schema",
-        action="store_true",
+        metavar="SCHEMA_DIR",
+        help="folder with the compiled schema (default: the extension's)",
     )
 
     check_parser.add_argument(
@@ -52,7 +53,8 @@ def setup_fetcher_cli(subparsers):
 
     fetch_parser.add_argument(
         "--schema",
-        action="store_true",
+        metavar="SCHEMA_DIR",
+        help="folder with the compiled schema (default: the extension's)",
     )
 
     fetch_parser.add_argument(

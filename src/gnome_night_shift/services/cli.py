@@ -1,17 +1,14 @@
-import argparse
+"""`gnome-night-shift services ...`: set up and control the systemd timers.
+
+core/cli.py parses the command line and calls run() for `services`.
+"""
+
 import sys
-import importlib.metadata
+
 from gnome_night_shift.core.data_store.main import (
     extension_schema_dir,
     EXTENSION_SCHEMA_ID,
 )
-
-try:
-    __version__ = importlib.metadata.version("gnome-night-shift")
-except importlib.metadata.PackageNotFoundError:
-    __version__ = "unknown"
-
-schemas = extension_schema_dir()
 
 
 def night_shift_schema(schema_dir: str):
@@ -50,7 +47,7 @@ def check_extension_installed() -> None:
     Without it the timers still run, every minute, but have nowhere to read
     or save their settings, so they do nothing. Say so now instead.
     """
-
+    schemas = extension_schema_dir()  # looked up now: it depends on $HOME
     if night_shift_schema(schemas) is None:
         raise ValueError(
             "the Night Shift extension isn't installed "
@@ -60,15 +57,17 @@ def check_extension_installed() -> None:
 
 
 def forget_last_fetch() -> None:
-    from gi.repository import Gio
-    from nocturne_shift.bin.settings import Settings
-    from nocturne_shift.data_store import DataStore
+    """Clear `timestamp`, so the extension shows its setup reminder again.
 
-    settings = Settings(DataStore(str(schemas())))
-    if not settings.available:
+    gsettings has saved the value by the time DataStore.set() returns, so
+    nothing needs syncing.
+    """
+    from gnome_night_shift.core.data_store.main import DataStore
+
+    store = DataStore(str(extension_schema_dir()))
+    if not store.available:
         return
-    settings.set("timestamp", "")
-    Gio.Settings.sync()
+    store.set("timestamp", "")
 
 
 def run(args):
@@ -98,32 +97,3 @@ def run(args):
         result = services.destroy()
         forget_last_fetch()
         return result
-
-
-def main(argv=None):
-    """The `gnome-night-shift` command: setup/start/stop/run-once/teardown.
-
-    gnome-night-shift needs a command of its own so `pipx install
-    gnome-night-shift` links one onto PATH (pipx only links the commands of
-    the package it installs, not those of its dependencies). It runs the same
-    code as `nocturne-shift services ...`.
-    """
-    parser = argparse.ArgumentParser(
-        prog="gnome-night-shift",
-        description="Set up the systemd timers that run nocturne-shift",
-    )
-
-    parser.add_argument(
-        "--version",
-        action="version",
-        version=f"%(prog)s {__version__}",
-    )
-
-    # _add_actions(parser.add_subparsers(dest="subcommand"))
-
-    args = parser.parse_args(argv)
-    if args.subcommand is None:
-        parser.print_help()
-        return 2
-    run(args)
-    return 0

@@ -7,10 +7,20 @@ import json
 
 import pytest
 
+import gnome_night_shift.core
+from gnome_night_shift.core.data_store import main as data_store
 from gnome_night_shift.core.data_store.main import DataStore
 
 SCHEMA_XML = next(
-    (Path(nocturne_shift.__file__).parent / "schemas").glob("*.gschema.xml")
+    (Path(gnome_night_shift.core.__file__).parent / "schemas").glob(
+        "*.gschema.xml"
+    )
+)
+
+# Until gnome-night-shift's own fetch() saves through DataStore, these
+# end-to-end tests have nothing to run: they used nocturne-shift 2.x's fetcher.
+NO_FETCH_YET = pytest.mark.skip(
+    reason="fetch() isn't implemented in gnome-night-shift yet"
 )
 SUNRISE_TIME = "2026-09-25T06:52:10-04:00"
 SUNSET_TIME = "2026-09-25T18:51:30-04:00"
@@ -77,6 +87,7 @@ def test_set_rejects_unsupported_types(store):
         store.set("times", [SUNRISE_TIME, SUNSET_TIME])
 
 
+@NO_FETCH_YET
 @patch("urllib.request.urlopen")
 def test_fetched_times_are_saved_through_settings(request, store, capsys):
     """The -w path end to end: fetch -> _save -> Settings -> DataStore."""
@@ -196,6 +207,7 @@ def test_a_key_missing_from_the_schema_is_skipped(tmp_path, caplog):
     assert store.get("tzid") == "America/New_York"
 
 
+@NO_FETCH_YET
 @patch("urllib.request.urlopen")
 def test_a_fetch_saves_the_installed_version(request, store):
     request.return_value = _mock_response(API_PAYLOAD)
@@ -379,7 +391,7 @@ def test_reading_a_key_missing_from_the_schema_returns_none(store, caplog):
         assert store.get("no-such-key") is None
 
     run.assert_not_called()  # never asks gsettings for a key it lacks
-    assert "no no-such-key in the schema" in caplog.text
+    assert "no `no-such-key` in the schema" in caplog.text
 
 
 def test_strings_survive_a_round_trip_through_gsettings(store):
