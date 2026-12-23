@@ -391,7 +391,7 @@ def test_reading_a_key_missing_from_the_schema_returns_none(store, caplog):
         assert store.get("no-such-key") is None
 
     run.assert_not_called()  # never asks gsettings for a key it lacks
-    assert "no no-such-key in the schema" in caplog.text
+    assert "no `no-such-key` in the schema" in caplog.text
 
 
 def test_strings_survive_a_round_trip_through_gsettings(store):
