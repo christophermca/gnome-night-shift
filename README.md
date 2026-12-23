@@ -12,11 +12,16 @@ It installs [`nocturne-shift`](https://pypi.org/project/nocturne-shift/) and the
 systemd timers that run it, managed with the `gnome-night-shift` command:
 
 ```sh
-gnome-night-shift setup [SCHEMA_PATH]   # write, link and start the timers
-gnome-night-shift stop
-gnome-night-shift start
-gnome-night-shift run-once              # run the fetch and the day/night check now
-gnome-night-shift teardown              # stop and remove the timers
+# Services-cli
+gnome-night-shift services setup [SCHEMA_PATH]   # write, link and start the timers
+gnome-night-shift services stop
+gnome-night-shift services start
+gnome-night-shift services run-once              # run the fetch and the day/night check now
+gnome-night-shift services teardown              # stop and remove the timers
+
+# core function
+gnome-night-shift fetch     # Takes place of nocturne-shift -w
+gnome-night-shift check     # Takes place of nocturne-shift -c
 ```
 
 It talks to your user systemd over the session bus (the D-Bus API that
@@ -31,9 +36,6 @@ and stops with a message if they aren't there yet.
 If the extension is installed system-wide (for example under
 `/usr/share/gnome-shell/extensions/`), pass its `schemas` folder as
 `SCHEMA_PATH`.
-
-The same actions are also available as `nocturne-shift services ...` when
-`nocturne-shift` is on your PATH.
 
 ## Install
 

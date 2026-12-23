@@ -22,12 +22,11 @@ def main(argv=None):
 
     gnome-night-shift needs a command of its own so `pipx install
     gnome-night-shift` links one onto PATH (pipx only links the commands of
-    the package it installs, not those of its dependencies). It runs the same
-    code as `nocturne-shift services ...`.
+    the package it installs, not those of its dependencies).
     """
     parser = argparse.ArgumentParser(
         prog="gnome-night-shift",
-        description="Set up the systemd timers that run nocturne-shift",
+        description="saves output from nocturne-shift and exports an api to control this projects systemd units ",
     )
 
     parser.add_argument(
