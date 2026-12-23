@@ -250,7 +250,10 @@ def test_night_shift_services_setup_passes_schema_and_build_only(dirs):
 
 
 def test_make_copy_appends_schema_to_exec_start(dirs, tmp_path):
-    UNIT = "[Service]\nType=oneshot\nExecStart=/bin/night-shift\nRestart=no\n"
+    UNIT = (
+        "[Service]\nType=oneshot\n"
+        "ExecStart=/bin/gnome-night-shift fetch\nRestart=no\n"
+    )
     source, target = dirs
     (source / "x.service").write_text(UNIT)
     out = tmp_path / "out"
@@ -262,15 +265,15 @@ def test_make_copy_appends_schema_to_exec_start(dirs, tmp_path):
 
     assert (out / "x.service").read_text() == (
         "[Service]\nType=oneshot\n"
-        "ExecStart=/bin/night-shift -w /x/schemas\n"
+        "ExecStart=/bin/gnome-night-shift fetch --schema /x/schemas\n"
         "Restart=no\n"
     )
 
 
-@pytest.mark.parametrize("flag", ["-c", "-w"])
-def test_make_copy_reuses_a_trailing_schema_flag(dirs, tmp_path, flag):
-    # -c and -w both take the schema path, so append only the path, not a 2nd flag
-    unit = f"[Service]\nExecStart=/bin/night-shift {flag}\n"
+@pytest.mark.parametrize("command", ["fetch", "check"])
+def test_make_copy_passes_the_schema_to_each_command(dirs, tmp_path, command):
+    # fetch and check both read their settings from --schema
+    unit = f"[Service]\nExecStart=/bin/gnome-night-shift {command}\n"
     source, target = dirs
     (source / "x.service").write_text(unit)
     out = tmp_path / "out"
@@ -281,14 +284,15 @@ def test_make_copy_reuses_a_trailing_schema_flag(dirs, tmp_path, flag):
     )
 
     assert (out / "x.service").read_text() == (
-        f"[Service]\nExecStart=/bin/night-shift {flag} /x/schemas\n"
+        f"[Service]\nExecStart=/bin/gnome-night-shift {command}"
+        " --schema /x/schemas\n"
     )
 
 
 def test_make_copy_swaps_in_the_real_command_path(dirs, tmp_path):
     source, target = dirs
     (source / "x.service").write_text(
-        "[Service]\nExecStart=%h/.local/bin/nocturne-shift -c\n"
+        "[Service]\nExecStart=%h/.local/bin/gnome-night-shift check\n"
     )
     out = tmp_path / "out"
     out.mkdir()
@@ -297,18 +301,19 @@ def test_make_copy_swaps_in_the_real_command_path(dirs, tmp_path):
         [source / "x.service"],
         "/x/schemas",
         out,
-        "/opt/pipx/bin/nocturne-shift",
+        "/opt/pipx/bin/gnome-night-shift",
     )
 
     assert (out / "x.service").read_text() == (
-        "[Service]\nExecStart=/opt/pipx/bin/nocturne-shift -c /x/schemas\n"
+        "[Service]\nExecStart=/opt/pipx/bin/gnome-night-shift check"
+        " --schema /x/schemas\n"
     )
 
 
 def test_make_copy_quotes_a_path_with_spaces(dirs, tmp_path):
     source, target = dirs
     (source / "x.service").write_text(
-        "[Service]\nExecStart=/bin/nocturne-shift -w\n"
+        "[Service]\nExecStart=/bin/gnome-night-shift fetch\n"
     )
     out = tmp_path / "out"
     out.mkdir()
@@ -317,11 +322,12 @@ def test_make_copy_quotes_a_path_with_spaces(dirs, tmp_path):
         [source / "x.service"],
         "/my schemas",
         out,
-        "/home/a b/bin/nocturne-shift",
+        "/home/a b/bin/gnome-night-shift",
     )
 
     assert (out / "x.service").read_text() == (
-        "[Service]\nExecStart='/home/a b/bin/nocturne-shift' -w '/my schemas'\n"
+        "[Service]\nExecStart='/home/a b/bin/gnome-night-shift' fetch"
+        " --schema '/my schemas'\n"
     )
 
 
@@ -330,24 +336,24 @@ def test_setup_without_schema_still_uses_the_real_path(
 ):
     source, target = dirs
     (source / "x.service").write_text(
-        "[Service]\nExecStart=%h/.local/bin/nocturne-shift -c\n"
+        "[Service]\nExecStart=%h/.local/bin/gnome-night-shift check\n"
     )
 
     with patch(
         "gnome_night_shift.services.services.find_command",
-        return_value="/real/nocturne-shift",
+        return_value="/real/gnome-night-shift",
     ):
         Services(source, target)._create_units(tmp_dir=tmp_path / "gen")
 
     assert (target / "x.service").read_text() == (
-        "[Service]\nExecStart=/real/nocturne-shift -c\n"
+        "[Service]\nExecStart=/real/gnome-night-shift check\n"
     )
 
 
 def test_find_command_prefers_the_one_next_to_python(tmp_path, monkeypatch):
     from gnome_night_shift.services.services import find_command
 
-    script = tmp_path / "nocturne-shift"
+    script = tmp_path / "gnome-night-shift"
     script.write_text("#!/bin/sh\n")
     script.chmod(0o755)
     monkeypatch.setattr("sys.executable", str(tmp_path / "python"))
@@ -361,7 +367,7 @@ def test_find_command_falls_back_to_path(tmp_path, monkeypatch):
 
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    script = bindir / "nocturne-shift"
+    script = bindir / "gnome-night-shift"
     script.write_text("#!/bin/sh\n")
     script.chmod(0o755)
     monkeypatch.setattr("sys.executable", str(tmp_path / "venv" / "python"))
@@ -431,7 +437,7 @@ def test_destroy_keeps_other_files_in_the_units_dir(
 
 
 # ExecStart= escaping: systemd expands %specifiers and $VARS, even in quotes
-LINE_C = "ExecStart=%h/.local/bin/nocturne-shift -c\n"
+LINE_C = "ExecStart=%h/.local/bin/gnome-night-shift check\n"
 UNIT_C = "[Service]\n" + LINE_C
 
 
@@ -439,20 +445,21 @@ def test_exec_start_doubles_percent_and_dollar():
     from gnome_night_shift.services.services import _exec_start
 
     line = _exec_start(
-        LINE_C, "/opt/100%h/bin/nocturne-shift", "/home/a/$HOME/schemas"
+        LINE_C, "/opt/100%h/bin/gnome-night-shift", "/home/a/$HOME/schemas"
     )
 
     assert line == (
-        "ExecStart=/opt/100%%h/bin/nocturne-shift -c '/home/a/$$HOME/schemas'\n"
+        "ExecStart=/opt/100%%h/bin/gnome-night-shift check"
+        " --schema '/home/a/$$HOME/schemas'\n"
     )
 
 
 def test_exec_start_keeps_the_units_own_specifier():
     from gnome_night_shift.services.services import _exec_start
 
-    # no program found: keep %h/.local/bin/nocturne-shift for systemd to expand
+    # no program found: keep %h/.local/bin/gnome-night-shift for systemd
     assert _exec_start(LINE_C, None, "/x/schemas") == (
-        "ExecStart=%h/.local/bin/nocturne-shift -c /x/schemas\n"
+        "ExecStart=%h/.local/bin/gnome-night-shift check --schema /x/schemas\n"
     )
 
 
@@ -463,7 +470,7 @@ def test_exec_start_refuses_control_characters(bad):
     from gnome_night_shift.services.services import _exec_start
 
     with pytest.raises(ValueError, match="control character"):
-        _exec_start(LINE_C, "/bin/nocturne-shift", bad)
+        _exec_start(LINE_C, "/bin/gnome-night-shift", bad)
 
 
 def test_setup_with_a_bad_path_writes_nothing(dirs, mock_systemd, tmp_path):

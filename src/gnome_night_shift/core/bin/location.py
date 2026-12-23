@@ -46,7 +46,7 @@ def notice_error(data: str):
 
 class Location:
     use_geoclue: bool | None = None
-    agent: subprocess | None = None
+    agent: subprocess.Popen | None = None
 
     def __init__(self):
         pass

@@ -19,9 +19,9 @@ def _exec_start(
 ) -> str:
     """Rebuild one ExecStart= line: swap in `program`, append the schema."""
     unit_program, *args = shlex.split(line.removeprefix("ExecStart="))
-    if schema_path or args.schema:
-        # -c and -w take the schema path themselves; otherwise watch it
-        args.append(_systemd_escape(schema_path))
+    if schema_path:
+        # fetch and check read the settings from this folder
+        args += ["--schema", _systemd_escape(schema_path)]
     # Escape only the paths we insert: the unit's own %h is meant for systemd
     program = _systemd_escape(program) if program else unit_program
     # shlex.join quotes a path with spaces; systemd accepts '...' quoting
