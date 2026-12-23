@@ -8,7 +8,6 @@ from pathlib import Path
 
 from .systemd_manager import SystemdError, SystemdManager
 
-WATCH_OPTION = "-w"
 COMMAND = "gnome-night-shift"
 _CONTROL_CHARS = re.compile(
     r"[\x00-\x1f\x7f]"
@@ -20,11 +19,8 @@ def _exec_start(
 ) -> str:
     """Rebuild one ExecStart= line: swap in `program`, append the schema."""
     unit_program, *args = shlex.split(line.removeprefix("ExecStart="))
-    if schema_path:
+    if schema_path or args.schema:
         # -c and -w take the schema path themselves; otherwise watch it
-        if not args or args[-1] not in ("-c", WATCH_OPTION):
-            args.append(WATCH_OPTION)
-
         args.append(_systemd_escape(schema_path))
     # Escape only the paths we insert: the unit's own %h is meant for systemd
     program = _systemd_escape(program) if program else unit_program
