@@ -14,7 +14,7 @@ classifiers = [
 ]
 
 dependencies = [
-  "nocturne-shift>=3.0.1,<4.0.0",
+  "nocturne-shift>=3.0.2,<4.0.0",
   "PyGObject>=3.48.0",
 ]
 
@@ -31,6 +31,7 @@ Homepage = "https://github.com/christophermca/gnome-night-shift"
 "nocturne-shift" = "https://github.com/christophermca/nocturne-shift"
 "GNOME-shell extension" = "https://github.com/christophermca/gnome-shell-extension-night-shift"
 
+
 [project.optional-dependencies]
 test = ["pytest", "pytest-cov"]
 dev = ["black"]
@@ -39,6 +40,8 @@ dev = ["black"]
 [project.scripts]
 gnome-night-shift = "gnome_night_shift.core.cli:main"
 
+[project.entry-points."nocturne_shift.legacy"]
+gnome-night-shift = "gnome_night_shift.services.migrate:legacy"
 
 [tool.setuptools.packages.find]
 where = ["src"]

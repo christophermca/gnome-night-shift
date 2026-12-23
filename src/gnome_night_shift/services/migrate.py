@@ -16,7 +16,7 @@ def _exec_starts(units: Path):
             text = unit.read_text(encoding="utf-8")
         except OSError:
             continue
-        for line in text.spitlines():
+        for line in text.splitlines():
             if line.startswith(search_key):
                 yield shlex.split(line.removeprefix(search_key))
 
@@ -34,11 +34,11 @@ def has_old_units(units: Path) -> bool:
 
 
 def old_schema(units: Path) -> str | None:
-    for command in _exec_staets(units):
+    for command in _exec_starts(units):
         if Path(command[0]).name != OLD_PROGRAM:
             continue
         args = command[1:]
-        if len(args) >= 2 and args[0] in FLAGS.FETCH + FLAGS.CHECK:
+        if len(args) >= 2 and args[0] in FLAGS["FETCH"] + FLAGS["CHECK"]:
             return _unescape(args[1])
     return None
 
@@ -52,20 +52,21 @@ def migrate_units(units: Path | None = None, services=None) -> bool:
         from . import NightShiftServices
 
         services = NightShiftServices()
-        schema = old_schema(units)
-        services._create_units(schema, units)
-        services._daemon_reload()
 
-        logr.warning(
-            "updated the Night Shift timers to run gnome-night-shift "
-            "instead of nocturne-shift"
-        )
-        return True
+    schema = old_schema(units)
+    services._create_units(schema, units)
+    services._daemon_reload()
+
+    logr.warning(
+        "updated the Night Shift timers to run gnome-night-shift "
+        "instead of nocturne-shift"
+    )
+    return True
 
 
 def _command(argv: list[str]) -> list[str]:
-    name = "fetch" if argv and argv[0] in FLAGS.FETCH else "check"
-    schema = argv[1] if len(argv) else None
+    name = "fetch" if argv and argv[0] in FLAGS["FETCH"] else "check"
+    schema = argv[1] if len(argv) > 1 else None
     return [name, "--schema", schema] if schema else [name]
 
 
