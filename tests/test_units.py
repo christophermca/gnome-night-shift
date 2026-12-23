@@ -6,7 +6,6 @@ from pathlib import Path
 from importlib.metadata import distribution
 import pytest
 
-from nocturne_shift import cli
 
 import gnome_night_shift.services
 from gnome_night_shift.services import Services
@@ -41,16 +40,16 @@ def test_unit_execstart_is_a_valid_command(
     program, *args = _exec_start(unit)
     scripts = {
         ep.name
-        for ep in distribution("nocturne-shift").entry_points
+        for ep in distribution("gnome-night-shift").entry_points
         if ep.group == "console_scripts"
     }
     argv(*args)
 
     try:
-        cli.main()
+        gnome_night_shift.core.cli.main()
     except SystemExit as exc:  # argparse exits 2 on an unknown flag
         pytest.fail(
-            f"{unit.name}: nocturne-shift rejected {args}: "
+            f"{unit.name}: gnome-night-shift rejected {args}: "
             f"{capsys.readouterr().err.strip()} (exit {exc.code})"
         )
 
@@ -72,7 +71,7 @@ def test_setup_with_schema_keeps_what_each_unit_does(
         )
         argv(*shlex.split(exec_start.split("=", 1)[1])[1:])
         mock_check.reset_mock()
-        cli.main()
+        gnome_night_shift.core.cli.main()
         return mock_check.called
 
     Services(UNIT_DIR, tmp_path)._make_copy_of_unit(
