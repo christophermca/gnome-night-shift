@@ -1,7 +1,5 @@
 import argparse
-import sys
 import importlib.metadata
-from pathlib import Path
 from .commands_cli import (
     LEGACY_SERVICE_ACTIONS,
     setup_services_cli,
@@ -59,6 +57,8 @@ def main(argv=None):
 
     # 1.x: `gnome-night-shift setup` is now `gnome-night-shift services setup`
     if args.command in LEGACY_SERVICE_ACTIONS:
+        import sys
+
         print(
             f"gnome-night-shift: `{args.command}` is now "
             f"`gnome-night-shift services {args.command}`",

@@ -1,17 +1,10 @@
 import re
-import pprint
-import json
-import urllib.error
-import urllib.parse
-import urllib.request
 import subprocess
 from .settings_store import save, read
 import threading
 from ..logger import logr
 
-from zoneinfo import ZoneInfo
 from collections import namedtuple
-from datetime import datetime
 from enum import IntEnum
 from importlib.metadata import PackageNotFoundError, version
 
