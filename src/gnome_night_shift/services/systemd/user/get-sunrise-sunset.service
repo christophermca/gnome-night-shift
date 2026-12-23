@@ -5,7 +5,7 @@ After=geoclue.service network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/nocturne-shift -w
+ExecStart=%h/.local/bin/gnome-night-shift fetch
 TimeoutStartSec=60
 NoNewPrivileges=yes
 

@@ -40,15 +40,6 @@ def mock_check():
 
 
 @pytest.fixture(autouse=True)
-def _no_real_settings():
-    """The core CLI builds Settings/DataStore; fake them so nothing touches GSettings."""
-    with patch("nocturne_shift.cli.Settings"), patch(
-        "nocturne_shift.cli.DataStore"
-    ):
-        yield
-
-
-@pytest.fixture(autouse=True)
 def _units_in_tmp(tmp_path, monkeypatch):
     """setup/destroy write to $XDG_DATA_HOME/gnome-night-shift/units; keep
     that inside the test's temp folder, never the real ~/.local/share."""
