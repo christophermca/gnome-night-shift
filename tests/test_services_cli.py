@@ -275,3 +275,74 @@ def test_stop_keeps_the_timestamp(services_class, extension_store):
     run_services("stop")
 
     extension_store.set.assert_not_called()
+
+
+# The 1.x commands, before they moved under `services`: still accepted, so
+# the extension's setup notice and install script keep working with 2.x
+
+
+@pytest.mark.parametrize(
+    "action, method",
+    [
+        ("start", "start"),
+        ("stop", "stop"),
+        ("run-once", "run_once"),
+        ("teardown", "destroy"),
+    ],
+)
+def test_legacy_command_runs_the_services_action(
+    services_class, extension_store, action, method
+):
+    assert main([action]) == 0
+
+    getattr(services_class.return_value, method).assert_called_once_with()
+
+
+def test_legacy_setup_passes_the_schema_and_build_only(
+    services_class, schema_dir
+):
+    assert main(["setup", str(schema_dir), "--build-only"]) == 0
+
+    services_class.return_value.setup.assert_called_once_with(
+        str(schema_dir), True
+    )
+
+
+def test_legacy_setup_without_the_extension_exits_like_services_setup(
+    services_class, home
+):
+    with pytest.raises(SystemExit) as exit_info:
+        main(["setup"])
+
+    assert exit_info.value.code.startswith(
+        "gnome-night-shift setup: the Night Shift extension isn't installed"
+    )
+    services_class.return_value.setup.assert_not_called()
+
+
+def test_legacy_teardown_also_clears_the_timestamp(
+    services_class, extension_store
+):
+    main(["teardown"])
+
+    extension_store.set.assert_called_once_with("timestamp", "")
+
+
+def test_legacy_command_says_where_it_moved(services_class, capsys):
+    main(["start"])
+
+    assert (
+        "`start` is now `gnome-night-shift services start`"
+        in capsys.readouterr().err
+    )
+
+
+def test_legacy_commands_are_left_out_of_help(capsys):
+    with pytest.raises(SystemExit):
+        main(["--help"])
+
+    out = capsys.readouterr().out
+    for listed in ("check", "fetch", "services"):
+        assert f"    {listed}" in out
+    for hidden in ("setup", "start", "stop", "run-once", "teardown"):
+        assert hidden not in out
