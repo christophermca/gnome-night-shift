@@ -4,26 +4,14 @@ core/cli.py parses the command line and calls run() for `services`.
 """
 
 import sys
-from pathlib import Path
 
-EXTENSION_UUID = "night-shift@christophermca.github.io"
-EXTENSION_SCHEMA_ID = "org.gnome.shell.extensions.night-shift"
-
-
-# SCHEMA ------------------------------
-def extension_schema_dir() -> Path:
-    return (
-        Path.home()
-        / ".local"
-        / "share"
-        / "gnome-shell"
-        / "extensions"
-        / EXTENSION_UUID
-        / "schemas"
-    )
+from gnome_night_shift.core.data_store.main import (
+    extension_schema_dir,
+    EXTENSION_SCHEMA_ID,
+)
 
 
-def night_shift_schema(schema_dir):
+def night_shift_schema(schema_dir: str):
     """The Night Shift extension's schema compiled in `schema_dir`, or None.
 
     Looked up by its ID, the way nocturne-shift (0.7.3+) finds it, so a
@@ -59,8 +47,7 @@ def check_extension_installed() -> None:
     Without it the timers still run, every minute, but have nowhere to read
     or save their settings, so they do nothing. Say so now instead.
     """
-
-    schemas = extension_schema_dir()
+    schemas = extension_schema_dir()  # looked up now: it depends on $HOME
     if night_shift_schema(schemas) is None:
         raise ValueError(
             "the Night Shift extension isn't installed "
