@@ -48,11 +48,10 @@ def migrate_units(units: Path | None = None, services=None) -> bool:
     if not units.is_dir() or not has_old_units(units):
         return False
 
-        from . import NightShiftServices
+        if services is None:
+            from . import NightShiftServices
 
-        services = NightShiftServices()
-
-    if services is None:
+            services = NightShiftServices()
 
         schema = old_schema(units)
         services._create_units(schema, units)
@@ -66,7 +65,7 @@ def migrate_units(units: Path | None = None, services=None) -> bool:
 
 
 def _command(argv: list[str]) -> list[str]:
-    name = "fetch" if argv and argv[0] in FLAGS.FETCH else "check"
+    name = "fetch" if argv and argv[0] in FLAGS["FETCH"] else "check"
     schema = argv[1] if len(argv) > 1 else None
     return [name, "--schema", schema] if schema else [name]
 
