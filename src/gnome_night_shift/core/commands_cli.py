@@ -68,24 +68,35 @@ def setup_fetcher_cli(subparsers):
     return fetch_parser
 
 
-def _add_service_actions(action_parser):
-    """setup/start/stop/run-once/teardown, shared by both commands."""
-    stop_action_parser = action_parser.add_parser(
-        "stop", help="Stops night-shift services"
-    )
+# The 1.x commands, before they moved under `services`. Still accepted so
+# existing instructions (the extension's setup notice, the install script)
+# keep working, but left out of --help.
+LEGACY_SERVICE_ACTIONS = ("setup", "start", "stop", "run-once", "teardown")
 
-    start_action_parser = action_parser.add_parser(
-        "start", help="Starts night-shift services"
-    )
 
-    run_once_action_parser = action_parser.add_parser(
+def setup_legacy_aliases(subparsers):
+    """`gnome-night-shift setup|start|stop|run-once|teardown`, hidden."""
+    _add_service_actions(subparsers, hidden=True)
+
+
+def _add_service_actions(action_parser, hidden=False):
+    """setup/start/stop/run-once/teardown, under `services` or, hidden, at
+    the top level. argparse only lists a subcommand in --help when it's
+    given help=, so the hidden ones get none."""
+
+    def add(name, help_text):
+        if hidden:
+            return action_parser.add_parser(name)
+        return action_parser.add_parser(name, help=help_text)
+
+    add("stop", "Stops night-shift services")
+    add("start", "Starts night-shift services")
+    add(
         "run-once",
-        help="Runs the services now: fetch the times, then check day or night",
+        "Runs the services now: fetch the times, then check day or night",
     )
 
-    build_action_parser = action_parser.add_parser(
-        "setup", help="Builds night-shift services"
-    )
+    build_action_parser = add("setup", "Builds night-shift services")
 
     build_action_parser.add_argument(
         "--build-only",
@@ -101,6 +112,4 @@ def _add_service_actions(action_parser):
         help="Path to GObject schema",
     )
 
-    teardown_action_parser = action_parser.add_parser(
-        "teardown", help="Removes linked systemd units"
-    )
+    add("teardown", "Removes linked systemd units")
