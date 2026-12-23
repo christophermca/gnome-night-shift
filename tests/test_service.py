@@ -251,8 +251,10 @@ def test_night_shift_services_setup_passes_schema_and_build_only(dirs):
 
 def test_make_copy_appends_schema_to_exec_start(dirs, tmp_path):
     UNIT = (
-        "[Service]\nType=oneshot\n"
-        "ExecStart=/bin/gnome-night-shift fetch\nRestart=no\n"
+        "[Service]\n"
+        "Type=oneshot\n"
+        "ExecStart=/bin/gnome-night-shift fetch\n"
+        "Restart=no\n"
     )
     source, target = dirs
     (source / "x.service").write_text(UNIT)
@@ -264,7 +266,8 @@ def test_make_copy_appends_schema_to_exec_start(dirs, tmp_path):
     )
 
     assert (out / "x.service").read_text() == (
-        "[Service]\nType=oneshot\n"
+        "[Service]\n"
+        "Type=oneshot\n"
         "ExecStart=/bin/gnome-night-shift fetch --schema /x/schemas\n"
         "Restart=no\n"
     )
