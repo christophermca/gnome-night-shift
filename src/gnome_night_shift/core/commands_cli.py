@@ -19,7 +19,7 @@ def setup_check_cli(subparsers):
     check_parser = subparsers.add_parser(
         "check",
         prog="gnome-night-shift check",
-        help="Checks the current time with sunrise/sunset times:w",
+        help="Checks the current time with sunrise/sunset times",
     )
 
     check_parser.add_argument(
