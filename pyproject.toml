@@ -12,12 +12,12 @@ classifiers = [
   "Operating System :: POSIX :: Linux",
   "Environment :: X11 Applications :: Gnome",
 ]
-# PyGObject is listed here as well as in nocturne-shift so that this package keeps it
-# once the GNOME-only parts of the core (GSettings storage, geoclue) move here.
+
 dependencies = [
   "nocturne-shift>=3.0.0,<4.0.0",
   "PyGObject>=3.48.0",
 ]
+
 dynamic = ["version"]
 description = "Switch GNOME between light and dark at sunrise and sunset: systemd timers (`gnome-night-shift`) for the Night Shift GNOME extension"
 keywords = ["gnome", "night shift", "dark mode", "sunrise", "sunset", "theme", "systemd"]
