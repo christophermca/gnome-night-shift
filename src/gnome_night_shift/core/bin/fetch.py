@@ -1,7 +1,8 @@
+import importlib.metadata
+
 from .location import Location
 from ..logger import logr
 from datetime import datetime
-import importlib.metadata
 from nocturne_shift import fetch_times
 
 
@@ -32,6 +33,8 @@ def fetch(store, force=False, verbose=0):
         store.set("times", times)
         store.set("tzid", result.tzid)
 
+        ns_version = importlib.metadata.version("nocturne_shift")
+        store.set("backend-version", ns_version)
         store.set("timestamp", datetime.now().isoformat(timespec="seconds"))
         if store.get("services-version") is not None:
             store.set(
