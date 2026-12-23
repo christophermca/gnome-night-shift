@@ -50,8 +50,8 @@ def main(argv=None):
     # metavar: list only the current commands, not the hidden 1.x aliases
     subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
 
-    check_parser = setup_check_cli(subparsers)
-    fetcher_parser = setup_fetcher_cli(subparsers)
+    setup_check_cli(subparsers)
+    setup_fetcher_cli(subparsers)
     services_parser = setup_services_cli(subparsers)
     setup_legacy_aliases(subparsers)
 

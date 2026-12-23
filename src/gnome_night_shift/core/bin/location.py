@@ -134,8 +134,6 @@ class Location:
 
             return coordinates(found_coords["lat"], found_coords["lng"])
 
-            return coords
-
         except subprocess.TimeoutExpired as e:
             logr.warning(
                 "geoclue gave no location within %s seconds", e.timeout
@@ -167,7 +165,7 @@ class Location:
             static_location = (float(lat), float(lng))
 
             last_known_coordinates = static_location
-            _save({"last-known-coordinates": last_known_coordinates})
+            save({"last-known-coordinates": last_known_coordinates})
 
             return static_location
 
