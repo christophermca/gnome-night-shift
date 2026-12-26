@@ -6,7 +6,6 @@ without starting a process, and errors come back as exceptions instead of exit c
 """
 
 import re
-
 import gi
 
 gi.require_version("Gio", "2.0")

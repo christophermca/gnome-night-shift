@@ -39,7 +39,7 @@ def notice_error(data: str):
 
 class Location:
     use_geoclue: bool | None = None
-    agent: subprocess.Popen | None = None
+    # agent: subprocess.Popen | None = None
 
     def __init__(self):
         pass
@@ -51,12 +51,12 @@ class Location:
     ):
         try:
             # Get location data from Geoclue
-            if self.agent is None:
-                self.agent = subprocess.Popen(
-                    ["/usr/lib/geoclue-2.0/demos/agent"],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
+            # if self.agent is None:
+            #     self.agent = subprocess.Popen(
+            #         ["/usr/lib/geoclue-2.0/demos/agent"],
+            #         stdout=subprocess.DEVNULL,
+            #         stderr=subprocess.DEVNULL,
+            #     )
 
             geoclue_data = subprocess.Popen(
                 [
@@ -140,14 +140,15 @@ class Location:
             return None
 
         finally:
-            try:
-                if self.agent is not None:
-                    self.agent.kill()  # Gracefully exits
-                    self.agent.wait()  # Prevents zombie processes
-                    self.agent = None
+            pass
+            # try:
+            #     if self.agent is not None:
+            #         self.agent.kill()  # Gracefully exits
+            #         self.agent.wait()  # Prevents zombie processes
+            #         self.agent = None
 
-            except Exception:
-                logr.exception("stopping geoclue agent failed")
+            # except Exception:
+            #     logr.exception("stopping geoclue agent failed")
 
     def _get_static_location_from_settings(self) -> tuple[float, float]:
 
