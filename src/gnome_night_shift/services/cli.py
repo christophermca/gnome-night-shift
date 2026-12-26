@@ -8,6 +8,8 @@ import sys
 from gnome_night_shift.core.data_store.main import (
     extension_schema_dir,
     EXTENSION_SCHEMA_ID,
+    NO_SYSTEM_SCHEMAS,
+    _gsettings,
 )
 
 
@@ -17,15 +19,16 @@ def night_shift_schema(schema_dir: str):
     Looked up by its ID, the way nocturne-shift (0.7.3+) finds it, so a
     folder of some other app's schemas is never mistaken for it.
     """
-    from gi.repository import Gio, GLib
 
     try:
-        source = Gio.SettingsSchemaSource.new_from_directory(
-            str(schema_dir), None, False
-        )
-    except GLib.Error:
+        source = _gsettings(schema_dir, "list-schemas", env=NO_SYSTEM_SCHEMAS)
+    except LookupError:
         return None  # not a folder, or no gschemas.compiled in it
-    return source.lookup(EXTENSION_SCHEMA_ID, False)
+    if source.returncode != 0:
+        return None
+    if EXTENSION_SCHEMA_ID in source.stdout.split():
+        return EXTENSION_SCHEMA_ID
+    return None
 
 
 def check_schema_path(schema_dir) -> None:
