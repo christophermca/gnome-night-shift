@@ -42,12 +42,8 @@ If the extension is installed system-wide (for example under
 ## Install
 
 ```sh
-pipx install --system-site-packages gnome-night-shift
+pipx install gnome-night-shift
 ```
-
-`--system-site-packages` uses your distro's PyGObject instead of building it.
-Requires Linux with systemd. If pipx tries to build PyGObject anyway (its uv
-backend ignores system packages), add `--backend pip`.
 
 [![PyPI](https://img.shields.io/pypi/v/gnome-night-shift)](https://pypi.org/project/gnome-night-shift/)
 
