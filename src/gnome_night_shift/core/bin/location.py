@@ -38,26 +38,12 @@ def notice_error(data: str):
 
 
 class Location:
-    use_geoclue: bool | None = None
-    # agent: subprocess.Popen | None = None
-
-    def __init__(self):
-        pass
-
     def locate(
         self,
         accuracy: AccuracyLevel = AccuracyLevel.CITY,
         timeout: int = GEOCLUE_TIMEOUT,
     ):
         try:
-            # Get location data from Geoclue
-            # if self.agent is None:
-            #     self.agent = subprocess.Popen(
-            #         ["/usr/lib/geoclue-2.0/demos/agent"],
-            #         stdout=subprocess.DEVNULL,
-            #         stderr=subprocess.DEVNULL,
-            #     )
-
             geoclue_data = subprocess.Popen(
                 [
                     "/usr/lib/geoclue-2.0/demos/where-am-i",
@@ -138,17 +124,6 @@ class Location:
                 "where-am-i failed (exit %s): %s", e.returncode, e.stderr
             )
             return None
-
-        finally:
-            pass
-            # try:
-            #     if self.agent is not None:
-            #         self.agent.kill()  # Gracefully exits
-            #         self.agent.wait()  # Prevents zombie processes
-            #         self.agent = None
-
-            # except Exception:
-            #     logr.exception("stopping geoclue agent failed")
 
     def _get_static_location_from_settings(self) -> tuple[float, float]:
 

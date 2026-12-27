@@ -40,9 +40,9 @@ def calls(tmp_path, monkeypatch):
             (["a.timer", "b.timer"],),
             "--user disable a.timer b.timer",
         ),
-        ("start", ("a.timer",), "--user start a.timer"),
-        ("stop", ("a.timer",), "--user stop a.timer"),
-        ("restart", ("a.service",), "--user restart a.service"),
+        ("start", ("a.timer",), "--user start --no-block a.timer"),
+        ("stop", ("a.timer",), "--user stop --no-block a.timer"),
+        ("restart", ("a.service",), "--user restart --no-block a.service"),
     ],
 )
 def test_each_method_runs_its_systemctl_command(calls, method, args, command):
@@ -55,7 +55,7 @@ def test_a_failed_command_raises_with_systemctls_message(calls):
     with pytest.raises(SystemdError) as exc:
         SystemdManager().start("missing.timer")
 
-    assert "start missing.timer failed" in str(exc.value)
+    assert "start --no-block missing.timer failed" in str(exc.value)
     assert "Unit missing.timer does not exist" in str(exc.value)
 
 

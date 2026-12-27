@@ -26,7 +26,7 @@ class SystemdManager:
         except FileNotFoundError:
             raise SystemdError("systemctl not found") from None
         except subprocess.TimeoutExpired:
-            raise SystemdError(f"{' '.join(command)} timed out")
+            raise SystemdError(f"{' '.join(command)} timed out") from None
         except subprocess.CalledProcessError as e:
             message = e.stderr.strip() or f"exit code {e.returncode}"
             raise SystemdError(f"{' '.join(args)} failed: {message}") from e
@@ -40,11 +40,11 @@ class SystemdManager:
     def disable(self, units: list[str]) -> None:
         self._systemctl("disable", *units)
 
-    def start(self, unit: str) -> str:
-        self._systemctl("start", unit)
+    def start(self, unit: str) -> None:
+        self._systemctl("start", "--no-block", unit)
 
-    def stop(self, unit: str) -> str:
-        self._systemctl("stop", unit)
+    def stop(self, unit: str) -> None:
+        self._systemctl("stop", "--no-block", unit)
 
-    def restart(self, unit: str) -> str:
-        self._systemctl("restart", unit)
+    def restart(self, unit: str) -> None:
+        self._systemctl("restart", "--no-block", unit)

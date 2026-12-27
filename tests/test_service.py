@@ -110,7 +110,6 @@ def test_start_services_enables_and_starts_every_timer(dirs, mock_systemd):
     Services(source, target)._start_services()
 
     (timers,), _ = mock_systemd.enable.call_args
-    print(timers, mock_systemd.enable.return_vaue)
     assert sorted(timers) == ["a.timer", "b.timer"]
     assert sorted(c.args[0] for c in mock_systemd.start.call_args_list) == [
         "a.timer",
@@ -131,26 +130,6 @@ def test_stop_services_disables_and_stops_every_timer(dirs, mock_systemd):
         "a.timer",
         "b.timer",
     ]
-
-
-def test_stop_services_reloads_daemon(dirs, mock_systemd):
-    source, target = dirs
-    Services(source, target)._stop_services()
-
-    mock_systemd.reload.assert_called()
-
-
-def test_services_never_start_systemctl(dirs, mock_systemd):
-    """Everything goes over D-Bus: no `systemctl` process."""
-    source, target = dirs
-    with patch("subprocess.run") as run, patch("subprocess.Popen") as popen:
-        services = Services(source, target)
-        services.setup("/x/schemas")
-        services.run_once()
-        services.destroy()
-
-    run.assert_not_called()
-    popen.assert_not_called()
 
 
 def test_start_services_catches_systemd_failure(dirs, mock_systemd, capsys):

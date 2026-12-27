@@ -134,10 +134,10 @@ class Services:
             print(f"Error: {e}")
 
     def _start_services(self):
-        # systemctl --user enable --now TIMER...
+        # systemctl --user enable TIMER...
         try:
             _timers = [timer.name for timer in self.timers]
-            self.systemd.reload()  # pick up the unit files setup just linked
+            self.systemd.reload()
             self.systemd.enable(_timers)
             for timer in _timers:
                 print(f"Starting timer: {timer}")
@@ -149,14 +149,13 @@ class Services:
             print("\n")
 
     def _stop_services(self):
-        # systemctl --user disable --now TIMER...
+        # systemctl --user disable TIMER...
 
         try:
             _timers = [timer.name for timer in self.timers]
-            self.systemd.reload()
             self.systemd.disable(_timers)
 
-            for timer in sorted(timer.name for timer in self.timers):
+            for timer in _timers:
                 print(f"stopping timer: {timer}")
                 self.systemd.stop(timer)
         except SystemdError as e:
