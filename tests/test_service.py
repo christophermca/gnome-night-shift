@@ -110,6 +110,7 @@ def test_start_services_enables_and_starts_every_timer(dirs, mock_systemd):
     Services(source, target)._start_services()
 
     (timers,), _ = mock_systemd.enable.call_args
+    print(timers, mock_systemd.enable.return_vaue)
     assert sorted(timers) == ["a.timer", "b.timer"]
     assert sorted(c.args[0] for c in mock_systemd.start.call_args_list) == [
         "a.timer",
