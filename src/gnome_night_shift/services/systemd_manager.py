@@ -1,6 +1,6 @@
 import subprocess
 
-TIMEOUT = 3
+TIMEOUT = 30
 SYSTEMCTL = ["systemctl", "--user"]
 
 
@@ -16,17 +16,20 @@ class SystemdManager:
     def _systemctl(self, *args: str) -> str:
         command = [*SYSTEMCTL, *args]
         try:
-            result = subprocess.run(
+            return subprocess.run(
                 command,
-                captured_output=True,
+                capture_output=True,
                 text=True,
                 timeout=TIMEOUT,
                 check=True,
-            )
+            ).stdout
         except FileNotFoundError:
-            raise SystemErorr("systemctl not found") from None
+            raise SystemdError("systemctl not found") from None
+        except subprocess.TimeoutExpired:
+            raise SystemdError(f"{' '.join(command)} timed out")
         except subprocess.CalledProcessError as e:
             message = e.stderr.strip() or f"exit code {e.returncode}"
+            raise SystemdError(f"{' '.join(args)} failed: {message}") from e
 
     def reload(self) -> None:
         self._systemctl("daemon-reload")
