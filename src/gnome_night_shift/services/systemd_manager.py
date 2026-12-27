@@ -1,105 +1,50 @@
-"""This user's systemd, over the session bus: what `systemctl --user` does.
+import subprocess
 
-systemctl is itself a client of systemd's D-Bus API (org.freedesktop.systemd1.Manager
-on the session bus for --user). Calling that API with Gio does the same work
-without starting a process, and errors come back as exceptions instead of exit codes.
-"""
-
-import re
-
-import gi
-
-gi.require_version("Gio", "2.0")
-from gi.repository import Gio, GLib
-
-BUS_NAME = "org.freedesktop.systemd1"
-OBJECT_PATH = "/org/freedesktop/systemd1"
-MANAGER = "org.freedesktop.systemd1.Manager"
-
-# "replace": queue the job, replacing a conflicting one, as systemctl does
-JOB_MODE = "replace"
-
-# "GDBus.Error:org.freedesktop.systemd1.NoSuchUnit: Unit x.timer not found."
-_REMOTE_ERROR_PREFIX = re.compile(r"^GDBus\.Error:[\w.]+:\s*")
+TIMEOUT = 30
+SYSTEMCTL = ["systemctl", "--user"]
 
 
 class SystemdError(Exception):
-    """systemd refused a call, or the session bus couldn't be reached."""
+    """systemctl failed or couldn't run"""
 
 
 class SystemdManager:
-    """Calls org.freedesktop.systemd1.Manager on the session bus.
-
-    `bus` is for tests: a Gio.DBusConnection to use instead of the session bus.
-    The session bus is only connected on the first call, so creating a
-    SystemdManager never fails.
+    """
+    runs `systemctl --user`
     """
 
-    def __init__(self, bus: Gio.DBusConnection | None = None):
-        self._bus = bus
-
-    @property
-    def bus(self) -> Gio.DBusConnection:
-        if self._bus is None:
-            try:
-                self._bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
-            except GLib.Error as e:
-                raise SystemdError(
-                    f"can't connect to the session bus: {e.message}"
-                ) from e
-        return self._bus
-
-    def _call(self, method: str, params: GLib.Variant | None, reply: str):
+    def _systemctl(self, *args: str) -> str:
+        command = [*SYSTEMCTL, *args]
         try:
-            return self.bus.call_sync(
-                BUS_NAME,
-                OBJECT_PATH,
-                MANAGER,
-                method,
-                params,
-                GLib.VariantType(reply),
-                Gio.DBusCallFlags.NONE,
-                -1,  # the bus default (25 s)
-                None,
-            ).unpack()
-        except GLib.Error as e:
-            message = _REMOTE_ERROR_PREFIX.sub("", e.message)
-            raise SystemdError(f"{method} failed: {message}") from e
+            return subprocess.run(
+                command,
+                capture_output=True,
+                text=True,
+                timeout=TIMEOUT,
+                check=True,
+            ).stdout
+        except FileNotFoundError:
+            raise SystemdError("systemctl not found") from None
+        except subprocess.TimeoutExpired:
+            raise SystemdError(f"{' '.join(command)} timed out") from None
+        except subprocess.CalledProcessError as e:
+            message = e.stderr.strip() or f"exit code {e.returncode}"
+            raise SystemdError(f"{' '.join(args)} failed: {message}") from e
 
-    # systemctl --user daemon-reload
     def reload(self) -> None:
-        self._call("Reload", None, "()")
+        self._systemctl("daemon-reload")
 
-    # systemctl --user enable UNIT...  (runtime=False: survives a reboot,
-    # force=False: don't overwrite links that point somewhere else)
     def enable(self, units: list[str]) -> None:
-        self._call(
-            "EnableUnitFiles",
-            GLib.Variant("(asbb)", (list(units), False, False)),
-            "(ba(sss))",
-        )
+        self._systemctl("enable", *units)
 
-    # systemctl --user disable UNIT...
     def disable(self, units: list[str]) -> None:
-        self._call(
-            "DisableUnitFiles",
-            GLib.Variant("(asb)", (list(units), False)),
-            "(a(sss))",
-        )
+        self._systemctl("disable", *units)
 
-    # systemctl --user start / stop / restart UNIT. Each returns the queued
-    # job's object path; systemd runs the job after the call returns.
-    def start(self, unit: str) -> str:
-        return self._unit_job("StartUnit", unit)
+    def start(self, unit: str) -> None:
+        self._systemctl("start", "--no-block", unit)
 
-    def stop(self, unit: str) -> str:
-        return self._unit_job("StopUnit", unit)
+    def stop(self, unit: str) -> None:
+        self._systemctl("stop", "--no-block", unit)
 
-    def restart(self, unit: str) -> str:
-        return self._unit_job("RestartUnit", unit)
-
-    def _unit_job(self, method: str, unit: str) -> str:
-        (job,) = self._call(
-            method, GLib.Variant("(ss)", (unit, JOB_MODE)), "(o)"
-        )
-        return job
+    def restart(self, unit: str) -> None:
+        self._systemctl("restart", "--no-block", unit)

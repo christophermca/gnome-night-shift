@@ -132,26 +132,6 @@ def test_stop_services_disables_and_stops_every_timer(dirs, mock_systemd):
     ]
 
 
-def test_stop_services_reloads_daemon(dirs, mock_systemd):
-    source, target = dirs
-    Services(source, target)._stop_services()
-
-    mock_systemd.reload.assert_called()
-
-
-def test_services_never_start_systemctl(dirs, mock_systemd):
-    """Everything goes over D-Bus: no `systemctl` process."""
-    source, target = dirs
-    with patch("subprocess.run") as run, patch("subprocess.Popen") as popen:
-        services = Services(source, target)
-        services.setup("/x/schemas")
-        services.run_once()
-        services.destroy()
-
-    run.assert_not_called()
-    popen.assert_not_called()
-
-
 def test_start_services_catches_systemd_failure(dirs, mock_systemd, capsys):
     source, target = dirs
     mock_systemd.enable.side_effect = SystemdError(

@@ -20,7 +20,6 @@ def _exec_start(
     """Rebuild one ExecStart= line: swap in `program`, append the schema."""
     unit_program, *args = shlex.split(line.removeprefix("ExecStart="))
     if schema_path:
-        # fetch and check read the settings from this folder
         args += ["--schema", _systemd_escape(schema_path)]
     # Escape only the paths we insert: the unit's own %h is meant for systemd
     program = _systemd_escape(program) if program else unit_program
@@ -135,13 +134,12 @@ class Services:
             print(f"Error: {e}")
 
     def _start_services(self):
-        # systemctl --user enable --now TIMER...
-        timers = [timer.name for timer in self.timers]
+        # systemctl --user enable TIMER...
         try:
-            self.systemd.reload()  # pick up the unit files setup just linked
-            self.systemd.enable(timers)
-            self.systemd.reload()  # as systemctl does after enabling
-            for timer in timers:
+            _timers = [timer.name for timer in self.timers]
+            self.systemd.reload()
+            self.systemd.enable(_timers)
+            for timer in _timers:
                 print(f"Starting timer: {timer}")
                 self.systemd.start(timer)
         except SystemdError as e:
@@ -151,12 +149,13 @@ class Services:
             print("\n")
 
     def _stop_services(self):
-        # systemctl --user disable --now TIMER...
-        timers = [timer.name for timer in self.timers]
+        # systemctl --user disable TIMER...
+
         try:
-            self.systemd.disable(timers)
-            self.systemd.reload()
-            for timer in timers:
+            _timers = [timer.name for timer in self.timers]
+            self.systemd.disable(_timers)
+
+            for timer in _timers:
                 print(f"stopping timer: {timer}")
                 self.systemd.stop(timer)
         except SystemdError as e:
