@@ -6,7 +6,7 @@ import shlex
 import shutil
 from pathlib import Path
 
-from .src.systemd_manager import SystemdError, SystemdManager
+from .bin.systemd_manager import SystemdError, SystemdManager
 
 COMMAND = "gnome-night-shift"
 _CONTROL_CHARS = re.compile(
