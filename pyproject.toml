@@ -15,7 +15,7 @@ classifiers = [
 
 dependencies = [
   "nocturne-shift>=3.0.2,<4.0.0",
-  "jeepney"
+  "jeepney>=0.8",
 ]
 
 dynamic = ["version"]

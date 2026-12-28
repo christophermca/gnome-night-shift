@@ -1,12 +1,10 @@
-import re
-import subprocess
-from .settings_store import save, read
-import threading
-from ..logger import logr
-from gnome_night_shift.services.src.geolocate import geolocate, AccuracyLevel
-
-from collections import namedtuple
 from importlib.metadata import PackageNotFoundError, version
+
+
+from jeepney.wrappers import DBusErrorResponse
+from gnome_night_shift.core.bin.geolocate import AccuracyLevel, geolocate
+
+from ..logger import logr
 
 NOAA = "https://api.sunrise-sunset.org/v2"
 TIME_THRESHOLD = 3
@@ -32,100 +30,24 @@ class Location:
         self,
         accuracy: AccuracyLevel = AccuracyLevel.CITY,
         timeout: int = GEOCLUE_TIMEOUT,
-    ):
+    ) -> tuple[float, float] | None:
+        """(latitude, longitude) from Geoclue, or None if it gave none."""
         try:
-            geoclue_data = geolocate()
-
-            lat_regex = r"^(Lat.*:).*([\.\-\d+]+)"
-            lng_regex = r"^(Long.*:).*([\.\-\d+]+)"
-
-            # READS response for LAT and LNG
-            coordinates = namedtuple("Coordinates", ["latitude", "longitude"])
-            found_coords: dict[str, float | None] = {
-                "lat": None,
-                "lng": None,
-            }
-
-            # Kill where-am-i if it hasn't reported in time: that closes its
-            # stdout, so the readline() loop below ends instead of waiting.
-            timed_out = threading.Event()
-
-            def give_up():
-                timed_out.set()
-                geoclue_data.kill()
-
-            timer = threading.Timer(GEOCLUE_TIMEOUT, give_up)
-            timer.start()
-            try:
-                for line in iter(geoclue_data.stdout.readline, ""):
-                    found_lat = re.match(lat_regex, line)
-                    found_lng = re.match(lng_regex, line)
-
-                    if found_lat:
-                        matched_string = found_lat.group().split()[1]
-                        found_coords["lat"] = float(matched_string)
-
-                    if found_lng:
-                        matched_string = found_lng.group().split()[1]
-                        found_coords["lng"] = float(matched_string)
-
-                    # attempt to exit early
-                    if (
-                        found_coords["lat"] is not None
-                        and found_coords["lng"] is not None
-                    ):
-                        break
-
-            finally:
-                timer.cancel()
-                geoclue_data.kill()
-                geoclue_data.wait()
-
-            if timed_out.is_set() and None in found_coords.values():
-                raise subprocess.TimeoutExpired(
-                    geoclue_data.args, GEOCLUE_TIMEOUT
-                )
-
-            # raise exception if unable to determine coords
-            if found_coords["lat"] is None or found_coords["lng"] is None:
-                raise TypeError(
-                    "Could not determine location. Please check your geoclue configuration"
-                )
-
-            return coordinates(found_coords["lat"], found_coords["lng"])
-
-        except subprocess.TimeoutExpired as e:
-            logr.warning(
-                "geoclue gave no location within %s seconds", e.timeout
-            )
+            coords = geolocate(accuracy, timeout)
+        except TimeoutError:
+            # before OSError: TimeoutError is a kind of OSError
+            logr.warning("Geoclue didn't answer within %s seconds", timeout)
             return None
-
-        except subprocess.CalledProcessError as e:
-            logr.error("Geoclue failed (exit %s): %s", e.returncode, e.stderr)
-            return None
-
-        except DBusErrorResponse as e:
-            logr.error("Geoclue failed (exit %s): %s", e.returncode, e.stderr)
-            return None
-
         except OSError as e:
-            logr.error("Geoclue failed (exit %s): %s", e.returncode, e.stderr)
+            logr.error("can't reach the system bus: %s", e)
+            return None
+        except DBusErrorResponse as e:
+            # Geoclue said no: not installed, location off, or not allowed
+            logr.error(
+                "Geoclue refused: %s %s", e.name, " ".join(map(str, e.data))
+            )
             return None
 
-    def _get_static_location_from_settings(self) -> tuple[float, float]:
-
-        lat = read("static-latitude")
-        lng = read("static-longitude")
-
-        if lat and lng:
-            static_location = (float(lat), float(lng))
-
-            last_known_coordinates = static_location
-            save({"last-known-coordinates": last_known_coordinates})
-
-            return static_location
-
-        else:
-            logr.warning(
-                "no static location set: latitude or longitude is empty",
-            )
+        if coords is None:
+            logr.warning("Geoclue gave no location within %s seconds", timeout)
+        return coords
