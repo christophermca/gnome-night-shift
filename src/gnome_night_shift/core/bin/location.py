@@ -3,9 +3,9 @@ import subprocess
 from .settings_store import save, read
 import threading
 from ..logger import logr
+from gnome_night_shift.services.src.geolocate import geolocate, AccuracyLevel
 
 from collections import namedtuple
-from enum import IntEnum
 from importlib.metadata import PackageNotFoundError, version
 
 NOAA = "https://api.sunrise-sunset.org/v2"
@@ -13,16 +13,6 @@ TIME_THRESHOLD = 3
 GEOCLUE_TIMEOUT = 30
 TIMEOUT = 15
 MAX_BYTES = 64 * 1024  # the response is ~1KB. Refuse anything larger
-
-
-class AccuracyLevel(IntEnum):
-    """Geoclue's accuracy levels (GClueAccuracyLevel), for where-am-i."""
-
-    COUNTRY = 1
-    CITY = 4
-    NEIGHBORHOOD = 5
-    STREET = 6
-    EXACT = 8
 
 
 def _installed_version() -> str:
@@ -44,16 +34,7 @@ class Location:
         timeout: int = GEOCLUE_TIMEOUT,
     ):
         try:
-            geoclue_data = subprocess.Popen(
-                [
-                    "/usr/lib/geoclue-2.0/demos/where-am-i",
-                    # Popen takes strings only: an int raises TypeError
-                    f"--accuracy-level={accuracy}",
-                    f"--time-threshold={timeout}",
-                ],  # `run /usr/lib/geoclue-2.0/demo/where-am-i -h` for more information about options
-                text=True,
-                stdout=subprocess.PIPE,
-            )
+            geoclue_data = geolocate()
 
             lat_regex = r"^(Lat.*:).*([\.\-\d+]+)"
             lng_regex = r"^(Long.*:).*([\.\-\d+]+)"
@@ -120,9 +101,15 @@ class Location:
             return None
 
         except subprocess.CalledProcessError as e:
-            logr.error(
-                "where-am-i failed (exit %s): %s", e.returncode, e.stderr
-            )
+            logr.error("Geoclue failed (exit %s): %s", e.returncode, e.stderr)
+            return None
+
+        except DBusErrorResponse as e:
+            logr.error("Geoclue failed (exit %s): %s", e.returncode, e.stderr)
+            return None
+
+        except OSError as e:
+            logr.error("Geoclue failed (exit %s): %s", e.returncode, e.stderr)
             return None
 
     def _get_static_location_from_settings(self) -> tuple[float, float]:
