@@ -9,7 +9,7 @@ import pytest
 
 import gnome_night_shift.services
 from gnome_night_shift.services import NightShiftServices
-from gnome_night_shift.services.migrate import (
+from gnome_night_shift.services.src.migrate import (
     _command,
     has_old_units,
     legacy,
@@ -155,7 +155,7 @@ def test_legacy_updates_the_units_then_runs_the_command():
     calls = []
     with (
         patch(
-            "gnome_night_shift.services.migrate.migrate_units",
+            "gnome_night_shift.services.src.migrate.migrate_units",
             side_effect=lambda: calls.append("migrate"),
         ),
         patch(
@@ -171,7 +171,7 @@ def test_legacy_updates_the_units_then_runs_the_command():
 def test_legacy_still_runs_when_the_update_fails(caplog):
     with (
         patch(
-            "gnome_night_shift.services.migrate.migrate_units",
+            "gnome_night_shift.services.src.migrate.migrate_units",
             side_effect=PermissionError("read-only"),
         ),
         patch("gnome_night_shift.core.cli.main", return_value=0) as main,
