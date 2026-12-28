@@ -15,6 +15,7 @@ classifiers = [
 
 dependencies = [
   "nocturne-shift>=3.0.2,<4.0.0",
+  "jeepney>=0.8",
 ]
 
 dynamic = ["version"]
@@ -40,7 +41,7 @@ dev = ["black"]
 gnome-night-shift = "gnome_night_shift.core.cli:main"
 
 [project.entry-points."nocturne_shift.legacy"]
-gnome-night-shift = "gnome_night_shift.services.migrate:legacy"
+gnome-night-shift = "gnome_night_shift.services.src.migrate:legacy"
 
 [tool.setuptools.packages.find]
 where = ["src"]

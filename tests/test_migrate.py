@@ -9,7 +9,7 @@ import pytest
 
 import gnome_night_shift.services
 from gnome_night_shift.services import NightShiftServices
-from gnome_night_shift.services.migrate import (
+from gnome_night_shift.services.src.migrate import (
     _command,
     has_old_units,
     legacy,
@@ -92,7 +92,7 @@ def test_2x_units_are_not_old(units, services):
 # --- rewriting them ---------------------------------------------------------------
 
 
-@pytest.mark.parametrize("schema", [None, "/home/me/my schemas"])
+@pytest.mark.parametrize("schema", [None, "/home/me/my/ schemas"])
 def test_old_units_are_rewritten_for_2x(units, services, mock_systemd, schema):
     _write_old_units(units, schema or "")
 
@@ -107,6 +107,21 @@ def test_old_units_are_rewritten_for_2x(units, services, mock_systemd, schema):
     assert check[1:] == ["check", *rest]
     assert not has_old_units(units)
     mock_systemd.reload.assert_called()  # the next run uses the new units
+
+
+def test_migrate_units_makes_its_own_services(units, services):
+    # What legacy() does: no services passed in, so migrate_units makes one.
+    # It's swapped for the fixture's, so no links land in the real ~/.local
+    _write_old_units(units)
+
+    with patch(
+        "gnome_night_shift.services.NightShiftServices", return_value=services
+    ) as make_services:
+        result = migrate_units(units)
+
+    assert result is True
+    make_services.assert_called_once_with()
+    assert not has_old_units(units)
 
 
 def test_the_timers_are_linked_from_systemds_folder(units, services):
@@ -155,7 +170,7 @@ def test_legacy_updates_the_units_then_runs_the_command():
     calls = []
     with (
         patch(
-            "gnome_night_shift.services.migrate.migrate_units",
+            "gnome_night_shift.services.src.migrate.migrate_units",
             side_effect=lambda: calls.append("migrate"),
         ),
         patch(
@@ -171,7 +186,7 @@ def test_legacy_updates_the_units_then_runs_the_command():
 def test_legacy_still_runs_when_the_update_fails(caplog):
     with (
         patch(
-            "gnome_night_shift.services.migrate.migrate_units",
+            "gnome_night_shift.services.src.migrate.migrate_units",
             side_effect=PermissionError("read-only"),
         ),
         patch("gnome_night_shift.core.cli.main", return_value=0) as main,

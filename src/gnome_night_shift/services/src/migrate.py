@@ -1,8 +1,8 @@
 import shlex
 from pathlib import Path
 
-from ..core.logger import logr
-from .main import units_dir
+from gnome_night_shift.core.logger import logr
+from ..main import units_dir
 
 OLD_PROGRAM = "nocturne-shift"
 FLAGS = {"FETCH": ("-w", "--watch"), "CHECK": ("-c", "--check-now")}
@@ -49,7 +49,7 @@ def migrate_units(units: Path | None = None, services=None) -> bool:
         return False
 
     if services is None:
-        from . import NightShiftServices
+        from gnome_night_shift.services import NightShiftServices
 
         services = NightShiftServices()
 
@@ -76,6 +76,6 @@ def legacy(argv: list[str]) -> int:
     except Exception:
         logr.exception("could not update the Night Shift timers")
 
-    from ..core.cli import main
+    from gnome_night_shift.core.cli import main
 
     return main(_command(argv)) or 0
