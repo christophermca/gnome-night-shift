@@ -49,7 +49,7 @@ def migrate_units(units: Path | None = None, services=None) -> bool:
         return False
 
     if services is None:
-        from . import NightShiftServices
+        from gnome_night_shift.services import NightShiftServices
 
         services = NightShiftServices()
 
