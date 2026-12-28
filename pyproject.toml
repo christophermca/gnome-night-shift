@@ -41,7 +41,7 @@ dev = ["black"]
 gnome-night-shift = "gnome_night_shift.core.cli:main"
 
 [project.entry-points."nocturne_shift.legacy"]
-gnome-night-shift = "gnome_night_shift.services.src.migrate:legacy"
+gnome-night-shift = "gnome_night_shift.services.bin.migrate:legacy"
 
 [tool.setuptools.packages.find]
 where = ["src"]

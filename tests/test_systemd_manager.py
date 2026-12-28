@@ -2,7 +2,7 @@ import os
 import stat
 import pytest
 
-from gnome_night_shift.services.src.systemd_manager import (
+from gnome_night_shift.services.bin.systemd_manager import (
     SystemdError,
     SystemdManager,
 )
